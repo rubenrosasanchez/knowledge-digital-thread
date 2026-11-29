@@ -31,4 +31,7 @@ Desarrollar un Hilo Digital que aporte una mejor perspectiva a los desarrollador
 ## Validación de la propuesta
 ## Estándares implicados
 ## Declaración de uso de IA
+
+Se utilizó IA generativa (Claude, de Anthropic) para proponer ideas de solución al problema, generar cadenas de búsqueda con las que localizar referencias para el estado de la cuestión, ayudar a definir las métricas y los umbrales con los que se corroborará la hipótesis, e identificar cuáles de los estándares del enunciado aplican al proyecto. La hipótesis y los objetivos son decisión del grupo.
+
 ## Referencias
