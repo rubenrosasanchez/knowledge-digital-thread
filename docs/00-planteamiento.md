@@ -27,6 +27,52 @@ Desarrollar un Hilo Digital que aporte una mejor perspectiva a los desarrollador
 | **OE6** | Validar la plataforma mediante un caso de estudio práctico, demostrando la trazabilidad extremo a extremo ante cambios simulados. | Caso de estudio y `data/ground-truth.csv`, e informe de evaluación en `docs/` | Se miden las métricas del apartado de validación y se concluye si se corrobora la hipótesis | Hipótesis y parámetros de validación |
 
 ## Estado de la cuestión preliminar
+
+### Búsqueda
+
+La búsqueda partió de una pregunta: ¿qué enfoques existen para conectar requisitos, modelos lógicos y casos de prueba en un grafo de conocimiento que permita rastrear el impacto de un cambio, y qué limitaciones tienen? Se consultaron Web of Science (Core Collection) y Scopus el 29 de noviembre de 2026, y la herramienta de código abierto se buscó en GitHub.
+
+| ID | Tema | Base | Resultados |
+| :--- | :--- | :--- | :--- |
+| S1 | Hilo digital y trazabilidad | Web of Science | 52 |
+| S2 | Hilo digital con grafos o semántica | Scopus | 67 |
+| S3 | MBSE y grafos de conocimiento | Web of Science | 44 |
+| S4 | Análisis de impacto de cambios | Scopus | 880 |
+| S5 | Enlaces de trazabilidad con IA | Scopus | 74 |
+| S6 | OSLC y ReqIF | Scopus | 47 |
+| S7 | SHACL | Scopus | 100 |
+
+```text
+S1  TS=("digital thread" AND (traceab* OR "change impact" OR "impact analysis"))
+S2  TITLE-ABS-KEY("digital thread" AND ("knowledge graph" OR ontolog* OR "semantic web" OR "linked data" OR RDF)) AND PUBYEAR > 2015
+S3  TS=(("SysML v2" OR SysML OR MBSE OR "model-based systems engineering") AND ("knowledge graph" OR ontolog* OR RDF OR SPARQL OR SHACL) AND (traceab* OR "digital thread"))
+S4  TITLE-ABS-KEY(("change impact analysis" OR "impact analysis") AND (MBSE OR SysML OR "knowledge graph" OR "digital thread" OR requirements)) AND PUBYEAR > 2015
+S5  TITLE-ABS-KEY(("traceability link recovery" OR "trace link*" OR "requirements traceability") AND ("large language model*" OR LLM OR "generative AI" OR "language model*")) AND PUBYEAR > 2018
+S6  TITLE-ABS-KEY((OSLC OR "Open Services for Lifecycle Collaboration" OR ReqIF OR "requirements interchange format") AND (traceab* OR interoperab* OR "linked data")) AND PUBYEAR > 2015
+S7  TITLE-ABS-KEY(SHACL AND (traceab* OR requirement* OR "systems engineering" OR "consistency check*")) AND PUBYEAR > 2015
+```
+
+Se incluyeron artículos de revista y de congreso, y herramientas con documentación pública, en inglés o en español, que tratan la trazabilidad entre artefactos de ingeniería o el análisis del impacto de un cambio. Se descartaron los trabajos de otros dominios sin relación con la ingeniería de sistemas. De cada búsqueda se revisaron solo los primeros resultados, y los DOI se comprobaron contra los metadatos de Crossref. La herramienta se comprobó en su repositorio oficial.
+
+### Trabajos analizados
+
+| Trabajo | Enfoque | Estándares | Limitación respecto a nuestro problema (\*) | Referencia |
+| :--- | :--- | :--- | :--- | :--- |
+| Huang et al. (2025) | Hilo digital cognitivo: una cadena de herramientas que expone la información de los modelos como servicios con OSLC y un motor de trazabilidad que establece enlaces según la semántica de los modelos. Caso de estudio de un tren de aterrizaje | MBSE, OSLC | Establece trazas entre modelos MBSE (de requisitos, de sistema y de simulación). En el resumen y la introducción no constan requisitos en ReqIF, pruebas en Gherkin, validación de huecos ni aprobación humana de los enlaces | [10.1109/isse65546.2025.11370120](https://doi.org/10.1109/isse65546.2025.11370120) |
+| Hedberg et al. (2020) | Método para enlazar y trazar datos a lo largo del ciclo de vida con grafos y formar hilos digitales, con un prototipo y un caso de estudio de un ensamblaje entre diseño, fabricación y calidad | Método basado en estándares y datos enlazados (el resumen no los nombra) | Dominio de fabricación: los dominios del caso de estudio son diseño, fabricación y calidad, sin requisitos ni pruebas de software | [10.1115/1.4044921](https://doi.org/10.1115/1.4044921) |
+| Rahim et al. (2026) | Transformación automática de diagramas de requisitos SysML y sus relaciones de traza a ontologías OWL, con consultas y reglas semánticas para detectar inconsistencias y analizar el impacto de un cambio. Incluye una herramienta propia | SysML, OWL | Parte de diagramas de requisitos de SysML (el resumen no menciona SysML v2). No constan ReqIF, pruebas en Gherkin ni uso de IA | [10.1007/s42979-026-04881-1](https://doi.org/10.1007/s42979-026-04881-1) |
+| Kwon et al. (2020) | Canalización automática que genera grafos de conocimiento de datos de diseño (STEP) y de inspección (QIF), los integra con un mapeo basado en ontologías y aplica reglas y consultas para el aseguramiento de la calidad | STEP (ISO 10303), QIF, OntoSTEP | Trata datos de diseño e inspección de fabricación, no requisitos, modelos lógicos ni pruebas de software | [10.1016/j.aei.2020.101102](https://doi.org/10.1016/j.aei.2020.101102) |
+| Nejati et al. (2016) | Identificación automática del impacto de un cambio de requisitos en el diseño, ambos modelados en SysML, con segmentación estática y una ordenación de los elementos por probabilidad de impacto mediante procesamiento de lenguaje natural. Evaluado con 16 cambios reales | SysML | Anterior a SysML v2. Entrega una lista ordenada que las personas inspeccionan. En el resumen no constan pruebas ni un grafo de conocimiento | [10.1145/2950290.2950293](https://doi.org/10.1145/2950290.2950293) |
+| Schmeink et al. (2026) | Definición común del modelo de datos para estandarizar el acceso a las API OSLC y a los datos de procesos enlazados, demostrada al integrar un modelo SysML v2 con un entorno de simulación en motores de aeronave | OSLC, SysML v2 | Se centra en la integración de herramientas y en las consultas a lo largo del ciclo de vida. En el resumen no constan trazabilidad entre requisitos y pruebas, validación de huecos ni IA | [10.2514/6.2026-0191](https://doi.org/10.2514/6.2026-0191) |
+| Qualis (2025) | Canalización que combina LLM con un grafo de conocimiento de tres capas para generar artefactos SysML v2 a partir de requisitos estructurados y reducir las alucinaciones | SysML v2 | Genera modelos y no enlaza ni valida. La trazabilidad figura como trabajo en curso | [10.1109/models-c68889.2025.00054](https://doi.org/10.1109/models-c68889.2025.00054) |
+| Leon-Quinstedt et al. (2026), REST-at | Herramienta que genera con LLM enlaces entre requisitos y pruebas manuales de sistema. Compara cinco LLM y encuentra que los modelos abiertos alcanzan precisión y exhaustividad comparables a los propietarios, con alta sensibilidad al diseño del prompt | No constan | Enlaza solo requisitos y pruebas manuales, sin modelo lógico ni grafo con validación | [10.1145/3793654.3793746](https://doi.org/10.1145/3793654.3793746) |
+| SysML v2 Pilot Implementation | Implementación de código abierto de la notación textual de SysML v2 y de su visualización, sobre Eclipse | SysML v2, KerML | Modela elementos de SysML v2, pero no los enlaza con requisitos en ReqIF ni con pruebas en un grafo. Requiere Eclipse, Java 21 y Maven | [GitHub](https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation) |
+
+(\*) Las limitaciones se han deducido de los resúmenes (y de la introducción en el caso de Huang et al.) y de la documentación de la herramienta. Falta la lectura completa de los trabajos, sobre todo de Huang et al., Hedberg et al. y Rahim et al., para confirmarlas.
+
+### Qué aporta este proyecto frente a lo revisado
+
+Los trabajos revisados cubren cada uno una parte del problema: el hilo digital con grafos (Hedberg, Kwon), la trazabilidad en MBSE (Huang), el análisis de impacto en SysML (Nejati, Rahim), la interoperabilidad con OSLC y SysML v2 (Schmeink) y el uso de IA para generar modelos o enlazar requisitos y pruebas (Qualis, REST-at). El más cercano es Huang et al., que combina OSLC con el establecimiento automático de trazas entre modelos MBSE, pero según su resumen opera sobre modelos y no sobre requisitos en ReqIF y pruebas en Gherkin, y no valida huecos de trazabilidad. En esta revisión preliminar no se ha encontrado un sistema que reúna en uno solo requisitos en ReqIF, modelo en SysML v2 textual y pruebas en Gherkin sobre un grafo RDF, con validación SHACL de los huecos de trazabilidad y con enlaces sugeridos por IA que una persona acepta o rechaza antes de entrar en el grafo principal. Esa combinación, sobre un caso de estudio reproducible, es lo que propone este proyecto.
 ## Propuesta
 ## Validación de la propuesta
 ## Estándares implicados
@@ -35,3 +81,13 @@ Desarrollar un Hilo Digital que aporte una mejor perspectiva a los desarrollador
 Se utilizó IA generativa (Claude, de Anthropic) para proponer ideas de solución al problema, generar cadenas de búsqueda con las que localizar referencias para el estado de la cuestión, ayudar a definir las métricas y los umbrales con los que se corroborará la hipótesis, e identificar cuáles de los estándares del enunciado aplican al proyecto. La hipótesis y los objetivos son decisión del grupo.
 
 ## Referencias
+
+1. Huang, J., Wang, G., Wu, S., Lu, J., Zhang, H. y Qiao, J. (2025). Cognitive Digital Thread for Intelligent Traceability Establishment in Model-Based Systems Engineering. *2025 IEEE International Symposium on Systems Engineering (ISSE)*. https://doi.org/10.1109/isse65546.2025.11370120
+2. Hedberg, T.D., Bajaj, M. y Camelio, J.A. (2020). Using Graphs to Link Data Across the Product Lifecycle for Enabling Smart Manufacturing Digital Threads. *Journal of Computing and Information Science in Engineering*, 20(1), 011011. https://doi.org/10.1115/1.4044921
+3. Rahim, M., Hammad, A., Heam, P.-C. y Boukala-Ioualalen, M. (2026). An Ontology-Based Approach for Requirements and Change Impact Analysis in SysML Designs. *SN Computer Science*, 7(4), 306. https://doi.org/10.1007/s42979-026-04881-1
+4. Kwon, S., Monnier, L.V., Barbau, R. y Bernstein, W.Z. (2020). Enriching standards-based digital thread by fusing as-designed and as-inspected data using knowledge graphs. *Advanced Engineering Informatics*, 46, 101102. https://doi.org/10.1016/j.aei.2020.101102
+5. Nejati, S., Sabetzadeh, M., Arora, C., Briand, L.C. y Mandoux, F. (2016). Automated change impact analysis between SysML models of requirements and design. *Proceedings of the 24th ACM SIGSOFT International Symposium on Foundations of Software Engineering*, 242-253. https://doi.org/10.1145/2950290.2950293
+6. Schmeink, J., Reitenbach, S., Siggel, M. y Mayr, C.M. (2026). Model-Based Interoperability with OSLC and SysMLv2. *AIAA SCITECH 2026 Forum*. https://doi.org/10.2514/6.2026-0191
+7. Qualis, R.A. (2025). Mitigating Hallucinations in SysML v2 Generation Using LLMs and a Tri-Layered Knowledge Graph Reasoning Framework. *2025 ACM/IEEE 28th International Conference on Model Driven Engineering Languages and Systems Companion (MODELS-C)*, 357-366. https://doi.org/10.1109/models-c68889.2025.00054
+8. Leon-Quinstedt, N., Lindgren, B., Yurdakul, M. y Neto, F.G.O. (2026). REST-at: An LLM-Based Tool for Automating Traceability between Requirements and Test Cases. *Proceedings of the 7th ACM/IEEE International Conference on Automation of Software Test (AST)*. https://doi.org/10.1145/3793654.3793746
+9. Systems Modeling (s. f.). *SysML v2 Pilot Implementation* [software]. GitHub. https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation (consultado el 29 de noviembre de 2026).
