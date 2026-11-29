@@ -30,6 +30,9 @@ El modelo de dominio (D1) y el grafo de ejemplo (C1) son los que más tareas des
 | A7 | ADR-001 a ADR-005 en formato MADR | Ninguna | OE1, OE2 |
 | A8 | Diseño del experimento de evaluación y de sus métricas | A4, C1 | OE6 |
 | A9 | Guion de la demo y ejecución del experimento | Integración I2 | OE6 |
+| A10 | Completar `00-planteamiento.md` según la Actividad 0, incluido el estado de la cuestión | Ninguna | OE1 |
+| A11 | README del repositorio | B7 | OE1 |
+| A12 | Etiqueta `v0.1-planteamiento` | A10, A11 | OE1 |
 
 ## Flujo B: plataforma, calidad y almacén
 
