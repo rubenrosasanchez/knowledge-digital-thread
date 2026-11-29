@@ -10,10 +10,10 @@ Hipótesis: Si tenemos mejor visibilidad sobre las relaciones entre componentes 
 ## Resumen
 Este proyecto propone el diseño y desarrollo de una plataforma orientada a integrar el concepto de Digital Thread en la ingeniería de sistemas. Mediante la construcción de un grafo de conocimiento, la plataforma integrará al menos tres tipos de artefactos fundamentales (requisitos, modelos lógicos y casos de prueba). El sistema permitirá la entrada de estos datos, la extracción de sus relaciones y dependencias, y proporcionará una interfaz de navegación. El objetivo final es demostrar una trazabilidad extremo a extremo funcional, facilitando el análisis del impacto y mejorando la gestión del ciclo de vida del proyecto y mostrarlo de una manera abordable para el arquitecto de la solución.
 
-## Introducción texto con las marcas (ÁREA), (SÍNTOMA), (CAUSA)…
+## Introducción
 En el ámbito de la (ÁREA) Ingeniería de Sistemas y la gestión del ciclo de vida del software, los proyectos complejos a menudo sufren una preocupante (SÍNTOMA) falta de perspectiva general durante la integración de diferentes componentes software, así como una notable dificultad a la hora de rastrear el impacto de un cambio a lo largo del ciclo de vida del desarrollo. El origen de esta situación radica en la (CAUSA) ausencia de visibilidad de las relaciones entre los elementos de las distintas etapas del proceso de desarrollo de software. Aportar una solución a este desafío resulta crucial, puesto que (INTERÉS) resolver este problema reduciría los problemas a largo plazo y el tiempo necesario para introducir cambios en etapas avanzadas del desarrollo. Con este propósito, el presente trabajo profundiza en la (TEMA) trazabilidad del proceso de integración del software y la construcción del hilo digital, partiendo de la premisa de que (HIPÓTESIS) si tenemos mejor visibilidad sobre las relaciones entre componentes, entonces tendremos menos errores y retrasos en el desarrollo del sistema respecto a cómo se hace actualmente. 
 
-## Objetivos objetivo general + tabla OE1…OEn
+## Objetivos
 **Objetivo general:** 
 Desarrollar un Hilo Digital que aporte una mejor perspectiva a los desarrolladores sobre las relaciones entre componentes de un sistema a lo largo del ciclo de desarrollo para garantizar una mejor visibilidad sobre el estado del sistema.
 
@@ -26,9 +26,9 @@ Desarrollar un Hilo Digital que aporte una mejor perspectiva a los desarrollador
 | **OE5** | Construir una interfaz de usuario interactiva para la consulta, visualización y navegación del grafo de conocimiento. |
 | **OE6** | Validar la plataforma mediante un caso de estudio práctico, demostrando la trazabilidad extremo a extremo ante cambios simulados. |
 
-## Estado de la cuestión preliminar cadena, fecha, bases, tabla comparativa
+## Estado de la cuestión preliminar
 ## Propuesta
-## Validación de la propuesta métricas, umbrales, caso de estudio, procedimiento
+## Validación de la propuesta
 ## Estándares implicados
 ## Declaración de uso de IA
 ## Referencias
