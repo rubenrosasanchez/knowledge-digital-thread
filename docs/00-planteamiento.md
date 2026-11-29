@@ -13,6 +13,8 @@ Este proyecto propone el diseño y desarrollo de una plataforma orientada a inte
 ## Introducción
 En el ámbito de la (ÁREA) Ingeniería de Sistemas y la gestión del ciclo de vida del software, los proyectos complejos a menudo sufren una preocupante (SÍNTOMA) falta de perspectiva general durante la integración de diferentes componentes software, así como una notable dificultad a la hora de rastrear el impacto de un cambio a lo largo del ciclo de vida del desarrollo. El origen de esta situación radica en la (CAUSA) ausencia de visibilidad de las relaciones entre los elementos de las distintas etapas del proceso de desarrollo de software. Aportar una solución a este desafío resulta crucial, puesto que (INTERÉS) resolver este problema reduciría los problemas a largo plazo y el tiempo necesario para introducir cambios en etapas avanzadas del desarrollo. Con este propósito, el presente trabajo profundiza en la (TEMA) trazabilidad del proceso de integración del software y la construcción del hilo digital, partiendo de la premisa de que (HIPÓTESIS) si tenemos mejor visibilidad sobre las relaciones entre componentes, entonces tendremos menos errores y retrasos en el desarrollo del sistema respecto a cómo se hace actualmente. 
 
+Si este problema no se resuelve, (CONSECUENCIAS DE NO RESOLVER EL PROBLEMA) los cambios en requisitos, modelos o pruebas siguen propagándose sin que nadie vea qué afectan, los defectos de trazabilidad se descubren tarde, en la integración o en la certificación, y cada modificación obliga a revisar documentos a mano. Resolverlo aportaría (BENEFICIOS DE RESOLVER EL PROBLEMA) una vista conectada de los artefactos, la detección automática de requisitos sin satisfacer o sin verificar y de pruebas huérfanas, y una respuesta rápida a qué queda afectado por un cambio. Entre los (TRABAJOS EXISTENTES) enfoques revisados hay hilos digitales con grafos en fabricación, trazabilidad entre modelos MBSE, análisis de impacto en SysML, interoperabilidad con OSLC y uso de IA para enlazar o generar artefactos, pero cada uno resuelve una parte y ninguno reúne en un solo sistema reproducible los tres tipos de artefactos y la validación de sus huecos, como se detalla en el estado de la cuestión. La (SOLUCIÓN PROPUESTA) consiste en ingerir requisitos en ReqIF, un modelo lógico en SysML v2 textual y casos de prueba en Gherkin, representarlos como un grafo RDF con vocabularios OSLC, resolver los enlaces explícitos, proponer con IA los implícitos para que una persona los apruebe, validar con SHACL los huecos de trazabilidad y consultar la trazabilidad y el impacto con SPARQL desde una línea de comandos y una interfaz web. El (OBJETIVO) general es desarrollar un hilo digital que aporte una mejor perspectiva sobre las relaciones entre componentes a lo largo del ciclo de desarrollo. Los (PARÁMETROS PARA CORROBORAR LA HIPÓTESIS) serán el tiempo por pregunta de trazabilidad, la exhaustividad y la precisión de las respuestas, el porcentaje de defectos inyectados que se detectan y la precisión de los enlaces sugeridos por IA, medidos sobre un caso de estudio y descritos en el apartado de validación.
+
 ## Objetivos
 **Objetivo general:** 
 Desarrollar un Hilo Digital que aporte una mejor perspectiva a los desarrolladores sobre las relaciones entre componentes de un sistema a lo largo del ciclo de desarrollo para garantizar una mejor visibilidad sobre el estado del sistema.
@@ -74,8 +76,62 @@ Se incluyeron artículos de revista y de congreso, y herramientas con documentac
 
 Los trabajos revisados cubren cada uno una parte del problema: el hilo digital con grafos (Hedberg, Kwon), la trazabilidad en MBSE (Huang), el análisis de impacto en SysML (Nejati, Rahim), la interoperabilidad con OSLC y SysML v2 (Schmeink) y el uso de IA para generar modelos o enlazar requisitos y pruebas (Qualis, REST-at). El más cercano es Huang et al., que combina OSLC con el establecimiento automático de trazas entre modelos MBSE, pero según su resumen opera sobre modelos y no sobre requisitos en ReqIF y pruebas en Gherkin, y no valida huecos de trazabilidad. En esta revisión preliminar no se ha encontrado un sistema que reúna en uno solo requisitos en ReqIF, modelo en SysML v2 textual y pruebas en Gherkin sobre un grafo RDF, con validación SHACL de los huecos de trazabilidad y con enlaces sugeridos por IA que una persona acepta o rechaza antes de entrar en el grafo principal. Esa combinación, sobre un caso de estudio reproducible, es lo que propone este proyecto.
 ## Propuesta
+
+Se propone una herramienta que construye un grafo de conocimiento de ingeniería a partir de tres tipos de artefactos en formatos estándar: requisitos en ReqIF, un modelo lógico en SysML v2 textual y casos de prueba en Gherkin. Los artefactos se convierten a RDF con una ontología mínima que reutiliza los vocabularios OSLC y Dublin Core.
+
+Los enlaces explícitos, que son las relaciones `satisfy` de SysML y las etiquetas de requisito de Gherkin, se resuelven de forma determinista. Los enlaces implícitos los propone una IA generativa (GitHub Copilot SDK) y se guardan aparte, en un grafo de sugerencias, hasta que una persona los acepta o los rechaza. El grafo se almacena en Apache Jena Fuseki.
+
+Tres reglas SHACL detectan requisitos sin satisfacer, requisitos sin verificar y pruebas huérfanas, y seis consultas SPARQL responden a preguntas de trazabilidad, cobertura e impacto de un cambio. La herramienta se usa desde una línea de comandos y desde una interfaz web con tres pantallas: explorador del grafo, cobertura e impacto.
+
+El caso de estudio es un dron de reparto, con requisitos, partes y pruebas de referencia y defectos inyectados a propósito. Para poder ejecutar todo con un único comando y sin credenciales, el repositorio incluye sugerencias de IA precalculadas. La arquitectura completa está en [01-arquitectura.md](01-arquitectura.md).
 ## Validación de la propuesta
+
+### Hipótesis operativa
+
+La hipótesis dice que, con mejor visibilidad de las relaciones entre componentes, habrá menos errores y retrasos que en la forma actual de trabajar. Para medirla, "mejor visibilidad" es disponer de la herramienta, los "errores" son las respuestas incorrectas o incompletas a preguntas de trazabilidad y los defectos de trazabilidad que pasan sin detectar, y los "retrasos" son el tiempo que cuesta responder. La referencia de comparación es la revisión manual de los ficheros fuente.
+
+### Caso de estudio
+
+Un dron de reparto con unos 15 requisitos en ReqIF, unas 10 partes en SysML v2 y unos 15 casos de prueba en Gherkin. Incluye un fichero de referencia (`data/ground-truth.csv`) con los enlaces correctos y defectos inyectados a propósito: requisitos sin satisfacer, requisitos sin verificar y pruebas sin etiqueta.
+
+### Métricas y umbrales
+
+| Métrica | Cómo se mide | Referencia | Umbral |
+| :--- | :--- | :--- | :--- |
+| Tiempo por pregunta de trazabilidad | Cronometrado en 6 a 8 preguntas basadas en las consultas Q1 a Q6, respondidas por 2 o 3 personas | Revisión manual de los ficheros fuente | Reducción de al menos el 50 % en la mediana |
+| Exhaustividad y precisión de las respuestas | Comparación con `data/ground-truth.csv` | Respuestas obtenidas a mano | Al menos 0,95 con la herramienta, y superior a la de la revisión manual |
+| Defectos inyectados detectados | Informe SHACL frente a la lista de defectos | No aplica | El 100 % de los defectos de los tres tipos |
+| Precisión de los enlaces sugeridos por IA | Sugerencias aceptadas frente a `data/ground-truth.csv` | No aplica | Precisión de al menos 0,70 y exhaustividad de al menos 0,60 |
+
+Los umbrales los fija el equipo antes de ejecutar el experimento. La hipótesis se considera corroborada si se cumplen los dos primeros, que comparan la herramienta con la revisión manual. Los otros dos describen el comportamiento de la validación SHACL y de la IA, y no la hipótesis en sí.
+
+### Procedimiento
+
+1. Fijar las preguntas y la verdad conocida antes de medir.
+2. Cada persona responde la mitad de las preguntas con la herramienta y la otra mitad con los ficheros, alternando el orden entre personas.
+3. Cronometrar cada respuesta y compararla con la verdad conocida.
+4. Ejecutar la validación SHACL sobre el caso de estudio y contrastar el informe con la lista de defectos.
+5. Calcular la precisión y la exhaustividad de las sugerencias de IA aceptadas.
+
+### Amenazas a la validez
+
+- La muestra es pequeña (2 o 3 personas), así que los resultados son indicativos y no estadísticos.
+- El caso de estudio y la verdad conocida los prepara el propio equipo, lo que puede favorecer a la herramienta.
+- El efecto de aprendizaje: quien responde una pregunta con la herramienta y luego sin ella la conoce mejor. Se mitiga alternando el orden.
+- La salida de un LLM no es determinista. Las sugerencias se miden sobre respuestas guardadas.
 ## Estándares implicados
+
+| Estándar | Para qué se usa |
+| :--- | :--- |
+| ReqIF (OMG) | Formato de entrada de los requisitos |
+| SysML v2, notación textual (OMG) | Formato de entrada del modelo lógico, del que salen las relaciones `satisfy` |
+| Gherkin | Formato de entrada de los casos de prueba. Sus etiquetas enlazan cada escenario con un requisito |
+| RDF 1.1 y OWL 2 (W3C) | Modelo de datos del grafo y ontología, escrita en Turtle |
+| OSLC, dominios RM, QM y AM, y Dublin Core | Vocabularios reutilizados para requisitos, casos de prueba, partes del modelo y metadatos |
+| SHACL (W3C) | Validación de los huecos de trazabilidad |
+| SPARQL 1.1 y Graph Store Protocol (W3C) | Consultas sobre el grafo y carga de grafos en el almacén |
+
+De la lista del enunciado no se usan FMI, SSP, Modelica, LOTAR ni OpenAPI, porque el proyecto no simula, no modela física y no expone una API REST. Gherkin es un estándar de hecho, no un estándar formal de un organismo.
 ## Declaración de uso de IA
 
 Se utilizó IA generativa (Claude, de Anthropic) para proponer ideas de solución al problema, generar cadenas de búsqueda con las que localizar referencias para el estado de la cuestión, ayudar a definir las métricas y los umbrales con los que se corroborará la hipótesis, e identificar cuáles de los estándares del enunciado aplican al proyecto. La hipótesis y los objetivos son decisión del grupo.
