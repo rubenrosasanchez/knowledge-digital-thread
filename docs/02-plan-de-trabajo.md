@@ -4,7 +4,13 @@ Este documento reparte el desarrollo de `knowledge-digital-thread` en tareas que
 
 Cada tarea se registra como una issue de GitHub con una etiqueta de tipo (`feature`, `bug`, `docs`, `ci`, `chore`), una de flujo (A a E) y una de objetivo específico (OE1 a OE6). Las tareas sin dependencias se pueden empezar desde el primer momento. Las demás indican qué tarea necesitan.
 
-Versión actual: 1.2. Los cambios de cada versión están en el [historial](#historial-de-versiones) del final. La prioridad y el sprint de cada tarea se gestionan en el tablero del proyecto y no se repiten aquí.
+Versión actual: 1.3. Los cambios de cada versión están en el [historial](#historial-de-versiones) del final. La prioridad y el sprint de cada tarea se gestionan en el tablero del proyecto y no se repiten aquí.
+
+## Orden de arranque
+
+Antes de empezar el desarrollo se escriben los requisitos del proyecto (A4) y se estima el esfuerzo con COSYSMO a partir de ellos (A5), de modo que la estimación queda fechada antes de construir. Por eso C1, C2 y D1, de las que depende casi todo lo demás, esperan a A5.
+
+Mientras tanto se puede avanzar en lo que no depende de los requisitos: la línea base y los riesgos (A3), inicializar OpenSpec (A6), el entorno (B1 y B3) y la prueba del Copilot SDK (E1).
 
 ## Contratos compartidos
 
@@ -27,7 +33,7 @@ El modelo de dominio (D1) y el grafo de ejemplo (C1) son los que más tareas des
 | A2 | Subir la documentación de arquitectura al repositorio y crear las issues de todos los flujos | A1 | OE1 |
 | A3 | Línea base de alcance, plazo y esfuerzo, y registro de riesgos | Ninguna | OE6 |
 | A4 | Requisitos del propio proyecto en patrones EARS, trazados a los objetivos específicos | Ninguna | OE2 |
-| A5 | Estimación de esfuerzo con COSYSMO, comprobando los pesos en la fuente original | Ninguna | OE6 |
+| A5 | Estimación de esfuerzo con COSYSMO a partir de los requisitos de A4, comprobando los pesos en la fuente original, y registro del esfuerzo real para compararlo al final | A4 | OE6 |
 | A6 | Inicializar OpenSpec en el repositorio | Ninguna | OE1 |
 | A7 | ADR-001, 002, 004 y 005 en formato MADR (el ADR-003 lo escribe quien haga D3) | Ninguna | OE1, OE2 |
 | A8 | Diseño del experimento de evaluación y de sus métricas | A4, C1, C2 | OE6 |
@@ -55,8 +61,8 @@ El modelo de dominio (D1) y el grafo de ejemplo (C1) son los que más tareas des
 
 | ID | Tarea | Depende de | OE |
 |---|---|---|---|
-| C1 | `ontology/dt.ttl` y `tests/fixtures/grafo-ejemplo.ttl` | Ninguna | OE2 |
-| C2 | Caso de estudio del dron en ReqIF, SysML v2 y Gherkin (unos 10 requisitos, 8 partes y 10 pruebas), con `data/ground-truth.csv` | Ninguna | OE6 |
+| C1 | `ontology/dt.ttl` y `tests/fixtures/grafo-ejemplo.ttl` | A5 | OE2 |
+| C2 | Caso de estudio del dron en ReqIF, SysML v2 y Gherkin (unos 10 requisitos, 8 partes y 10 pruebas), con `data/ground-truth.csv` | A5 | OE6 |
 | C3 | Documentar los defectos inyectados en el caso de estudio | C2 | OE6 |
 | C4 | `shapes/trazabilidad.ttl` con las tres shapes y sus tests | C1 | OE4 |
 | C5 | Consultas Q1 a Q6 en ficheros `.rq`, con tests sobre el grafo de ejemplo | C1 | OE4 |
@@ -65,7 +71,7 @@ El modelo de dominio (D1) y el grafo de ejemplo (C1) son los que más tareas des
 
 | ID | Tarea | Depende de | OE |
 |---|---|---|---|
-| D1 | `model.py` con las dataclasses y la convención de identificadores | Ninguna | OE2 |
+| D1 | `model.py` con las dataclasses y la convención de identificadores | A5 | OE2 |
 | D2 | Parser de ReqIF con tests unitarios | D1 | OE3 |
 | D3 | Gramática Lark para el subconjunto de SysML v2, con tests y ADR-003 | D1 | OE3 |
 | D4 | Parser de Gherkin con tests unitarios | D1 | OE3 |
@@ -104,6 +110,8 @@ Si el Copilot SDK no funciona con las credenciales disponibles, el sistema carga
 - Cada funcionalidad grande (parsers, enlazado con IA, validación e interfaz) empieza con una propuesta en `openspec/`, escrita por quien la implementa. La propuesta figura como criterio de aceptación de D2 (parsers), E3 (enlazado con IA), C4 (validación) y E5 (interfaz).
 - Los tests unitarios no llaman al LLM ni a Fuseki. Usan `rdflib` en memoria y el doble de `LinkSuggester`.
 - Los flujos son dueños de sus carpetas para reducir conflictos al fusionar: A en `docs/` y `openspec/`, B en `docker/`, `.github/`, `Makefile` y `src/dt/store/`, C en `ontology/`, `shapes/`, `data/`, `src/dt/validation/` y `src/dt/queries/`, D en `src/dt/ingest/`, `src/dt/mapping/` y `src/dt/cli.py`, E en `src/dt/linking/` y `src/dt/ui/`.
+- No hay un reparto cerrado de tareas. Cada persona coge del tablero la tarjeta de mayor prioridad que esté en Ready, se la asigna al empezarla y la pasa a In progress. Como mucho tiene dos en marcha a la vez, y anota el tamaño (Size) al cogerla.
+- Al cerrar cada tarea se anota el esfuerzo real, para compararlo con la estimación de A5.
 
 ## Historial de versiones
 
@@ -112,3 +120,4 @@ Si el Copilot SDK no funciona con las credenciales disponibles, el sistema carga
 | 1.0 | 2026-11-26 | Primera versión: contratos compartidos y tareas de los cinco flujos |
 | 1.1 | 2026-11-29 | Se elimina el registro de uso de IA de las convenciones y se añaden las tareas A10 a A12 (planteamiento, README y etiqueta) |
 | 1.2 | 2026-12-01 | Se corrigen las dependencias de A8, A11, B5, B6, D6, D7, E3 y E7, se añaden B8, B9 y A13, A7 pasa a cuatro ADR, A9 incluye el informe de evaluación y E6 el botón de re-ingesta, se recoge la propuesta de OpenSpec como criterio de D2, E3, C4 y E5, y el caso de estudio se reduce a unos 10 requisitos, 8 partes y 10 pruebas (también en la arquitectura, que pasa a la versión 0.3) |
+| 1.3 | 2026-12-01 | Los requisitos (A4) y la estimación (A5) pasan a ir antes del desarrollo: A5 depende de A4, y C1, C2 y D1 dependen de A5. Se añade la sección de orden de arranque y se sustituye el reparto cerrado por la toma de tareas por cola |
