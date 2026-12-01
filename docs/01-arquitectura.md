@@ -4,8 +4,8 @@
 |---|---|
 | Proyecto | `knowledge-digital-thread` · Proyecto 4: Digital Thread basado en un grafo de conocimiento de ingeniería |
 | Documento | Arquitectura, tecnologías y alcance del MVP |
-| Versión | 0.2 (borrador) |
-| Fecha | 2026-11-05 |
+| Versión | 0.3 (borrador) |
+| Fecha | 2026-12-01 |
 | Estado | Pendiente de aprobación por el equipo |
 
 ---
@@ -130,7 +130,7 @@ Cada sección sigue la misma estructura: **responsabilidad**, **alcance** (lo qu
 
 | Incluido | Fuera de alcance |
 |---|---|
-| Caso de estudio *dron de reparto* con **~15 requisitos, ~10 partes y ~15 casos de prueba** | Conexión con herramientas comerciales (DOORS, Cameo, Polarion) |
+| Caso de estudio *dron de reparto* con **~10 requisitos, ~8 partes y ~10 casos de prueba** | Conexión con herramientas comerciales (DOORS, Cameo, Polarion) |
 | **Enlaces de referencia** (*ground truth*) documentados en `data/ground-truth.csv` | Resultados de ejecución de pruebas (JUnit XML): queda como extra |
 | **Defectos inyectados** a propósito: requisitos sin satisfacer, requisitos sin verificar, pruebas sin etiqueta | Varios casos de estudio |
 
@@ -218,7 +218,7 @@ Cada sección sigue la misma estructura: **responsabilidad**, **alcance** (lo qu
 
 | Incluido | Fuera de alcance |
 |---|---|
-| Resolución de IDs explícitos con avisos de referencias rotas | Filtrado previo de candidatos con embeddings (innecesario con ~15×25 pares) |
+| Resolución de IDs explícitos con avisos de referencias rotas | Filtrado previo de candidatos con embeddings (innecesario con ~10×18 pares) |
 | Sugerencias con Copilot SDK, confianza y justificación | Aprendizaje a partir de las sugerencias aceptadas o rechazadas |
 | Aceptar o rechazar desde la interfaz | Explicación del impacto con IA, chat en lenguaje natural |
 | **Sugerencias precalculadas** en `data/suggestions.ttl` para ejecutar sin credenciales | — |
