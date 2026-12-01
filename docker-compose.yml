@@ -1,0 +1,36 @@
+name: digital-thread
+
+services:
+  fuseki:
+    build:
+      context: docker/fuseki
+    image: digital-thread/fuseki:6.3.0
+    container_name: dt-fuseki
+    ports:
+      # Solo accesible desde la máquina local: el endpoint de update no tiene autenticación.
+      - "127.0.0.1:3030:3030"
+    volumes:
+      - fuseki-data:/fuseki/databases
+    restart: unless-stopped
+
+  # Tarea puntual que crea los grafos main y suggestions cuando Fuseki está sano.
+  fuseki-init:
+    image: curlimages/curl:8.11.1
+    depends_on:
+      fuseki:
+        condition: service_healthy
+    volumes:
+      - ./docker/fuseki/init-graphs.rq:/init-graphs.rq:ro
+    command:
+      - -fsS
+      - -X
+      - POST
+      - -H
+      - "Content-Type: application/sparql-update"
+      - --data-binary
+      - "@/init-graphs.rq"
+      - http://fuseki:3030/dt/update
+    restart: "no"
+
+volumes:
+  fuseki-data:
