@@ -94,7 +94,7 @@ La hipótesis dice que, con mejor visibilidad de las relaciones entre componente
 
 ### Caso de estudio
 
-Un dron de reparto con unos 15 requisitos en ReqIF, unas 10 partes en SysML v2 y unos 15 casos de prueba en Gherkin. El fichero de referencia (`data/ground-truth.csv`) recoge los enlaces correctos, incluidos al menos 8 enlaces implícitos, es decir, que no figuran de forma explícita en los artefactos. Junto a él se guardan las respuestas esperadas a las consultas Q1 a Q6, calculadas a mano y no con la herramienta, y las violaciones SHACL esperadas por cada defecto inyectado: requisitos sin satisfacer, requisitos sin verificar y pruebas sin etiqueta.
+Un dron de reparto con unos 10 requisitos en ReqIF, unas 8 partes en SysML v2 y unos 10 casos de prueba en Gherkin. El fichero de referencia (`data/ground-truth.csv`) recoge los enlaces correctos, incluidos al menos 8 enlaces implícitos, es decir, que no figuran de forma explícita en los artefactos. Junto a él se guardan las respuestas esperadas a las consultas Q1 a Q6, calculadas a mano y no con la herramienta, y las violaciones SHACL esperadas por cada defecto inyectado: requisitos sin satisfacer, requisitos sin verificar y pruebas sin etiqueta.
 
 ### Métricas y umbrales
 
