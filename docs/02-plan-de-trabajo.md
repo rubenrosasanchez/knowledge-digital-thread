@@ -26,10 +26,13 @@ El modelo de dominio (D1) y el grafo de ejemplo (C1) son los que más tareas des
 | A3 | Línea base de alcance, plazo y esfuerzo, y registro de riesgos | Ninguna | OE6 |
 | A4 | Requisitos del propio proyecto en patrones EARS, trazados a los objetivos específicos | Ninguna | OE2 |
 | A5 | Estimación de esfuerzo con COSYSMO, comprobando los pesos en la fuente original | Ninguna | OE6 |
-| A6 | Política de uso de IA, `docs/ia-log.md` e inicialización de OpenSpec | Decisión del equipo | OE1 |
+| A6 | Inicializar OpenSpec en el repositorio | Ninguna | OE1 |
 | A7 | ADR-001 a ADR-005 en formato MADR | Ninguna | OE1, OE2 |
 | A8 | Diseño del experimento de evaluación y de sus métricas | A4, C1 | OE6 |
 | A9 | Guion de la demo y ejecución del experimento | Integración I2 | OE6 |
+| A10 | Completar `00-planteamiento.md` según la Actividad 0, incluido el estado de la cuestión | Ninguna | OE1 |
+| A11 | README del repositorio | B7 | OE1 |
+| A12 | Etiqueta `v0.1-planteamiento` | A10, A11 | OE1 |
 
 ## Flujo B: plataforma, calidad y almacén
 
@@ -94,6 +97,5 @@ Si el Copilot SDK no funciona con las credenciales disponibles, el sistema carga
 - Cada tarea tiene su issue y su rama `feature/<issue>-<descripcion>` creada desde `develop`.
 - A `main` solo se llega por pull request con el CI en verde. No se fusiona código sin tests.
 - Cada funcionalidad grande (parsers, enlazado con IA, validación e interfaz) empieza con una propuesta en `openspec/`, escrita por quien la implementa.
-- Cada pull request indica qué parte se hizo con IA, y se anota en `docs/ia-log.md`.
 - Los tests unitarios no llaman al LLM ni a Fuseki. Usan `rdflib` en memoria y el doble de `LinkSuggester`.
 - Los flujos son dueños de sus carpetas para reducir conflictos al fusionar: A en `docs/` y `openspec/`, B en `docker/`, `.github/`, `Makefile` y `src/dt/store/`, C en `ontology/`, `shapes/`, `data/`, `src/dt/validation/` y `src/dt/queries/`, D en `src/dt/ingest/`, `src/dt/mapping/` y `src/dt/cli.py`, E en `src/dt/linking/` y `src/dt/ui/`.
