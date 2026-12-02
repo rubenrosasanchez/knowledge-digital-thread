@@ -4,15 +4,15 @@
 |---|---|
 | Proyecto | `knowledge-digital-thread` · Proyecto 4: Digital Thread basado en un grafo de conocimiento de ingeniería |
 | Documento | Arquitectura, tecnologías y alcance del MVP |
-| Versión | 0.2 (borrador) |
-| Fecha | 2026-11-05 |
+| Versión | 0.3 (borrador) |
+| Fecha | 2026-12-01 |
 | Estado | Pendiente de aprobación por el equipo |
 
 ---
 
 ## 1. Propósito del documento
 
-Este documento define **qué se va a construir, con qué tecnologías y hasta dónde llega cada parte** de la herramienta. El alcance está ajustado a un plazo de **un mes de desarrollo**.
+Este documento define **qué se va a construir, con qué tecnologías y hasta dónde llega cada parte** de la herramienta. El alcance está ajustado a un plazo corto de desarrollo: del **26 de noviembre al 9 de diciembre**, fecha de entrega.
 
 Cada elección tecnológica se justifica frente a las alternativas consideradas. Las decisiones más relevantes se formalizarán como ADR en `docs/adr/` (ver [sección 9](#9-decisiones-de-arquitectura-adr)).
 
@@ -20,7 +20,7 @@ Criterios usados para decidir:
 
 1. **Cumplir todos los requisitos del enunciado.** No se recorta nada que se pida de forma explícita.
 2. **Basarse en estándares** (W3C, OMG, OSLC), como exige el enunciado.
-3. **Minimizar el número de piezas y lenguajes** para que el MVP sea alcanzable en cuatro semanas.
+3. **Minimizar el número de piezas y lenguajes** para que el MVP sea alcanzable en dos sprints.
 4. **Favorecer el desarrollo asistido por IA**: tecnologías maduras, bien documentadas, configurables como texto versionable y con ciclos de prueba rápidos.
 5. **Que todo sea verificable**: las decisiones del sistema son deterministas y la IA solo propone o explica.
 
@@ -55,7 +55,7 @@ Criterios usados para decidir:
 
 ### 2.3 Restricción de plazo
 
-Hay **cuatro semanas** de desarrollo. Por eso:
+Hay **dos sprints** (del 26 de noviembre al 4 de diciembre y del 5 al 10) y la entrega es el 9 de diciembre. Por eso:
 
 - Se implementa **una única funcionalidad de IA en el sistema** (enlaces sugeridos), elegida porque es medible y sostiene la hipótesis.
 - Todo el sistema se escribe en **un solo lenguaje (Python)**: no hay API REST independiente ni frontend en otro lenguaje.
@@ -130,7 +130,7 @@ Cada sección sigue la misma estructura: **responsabilidad**, **alcance** (lo qu
 
 | Incluido | Fuera de alcance |
 |---|---|
-| Caso de estudio *dron de reparto* con **~15 requisitos, ~10 partes y ~15 casos de prueba** | Conexión con herramientas comerciales (DOORS, Cameo, Polarion) |
+| Caso de estudio *dron de reparto* con **~10 requisitos, ~8 partes y ~10 casos de prueba** | Conexión con herramientas comerciales (DOORS, Cameo, Polarion) |
 | **Enlaces de referencia** (*ground truth*) documentados en `data/ground-truth.csv` | Resultados de ejecución de pruebas (JUnit XML): queda como extra |
 | **Defectos inyectados** a propósito: requisitos sin satisfacer, requisitos sin verificar, pruebas sin etiqueta | Varios casos de estudio |
 
@@ -218,7 +218,7 @@ Cada sección sigue la misma estructura: **responsabilidad**, **alcance** (lo qu
 
 | Incluido | Fuera de alcance |
 |---|---|
-| Resolución de IDs explícitos con avisos de referencias rotas | Filtrado previo de candidatos con embeddings (innecesario con ~15×25 pares) |
+| Resolución de IDs explícitos con avisos de referencias rotas | Filtrado previo de candidatos con embeddings (innecesario con ~10×18 pares) |
 | Sugerencias con Copilot SDK, confianza y justificación | Aprendizaje a partir de las sugerencias aceptadas o rechazadas |
 | Aceptar o rechazar desde la interfaz | Explicación del impacto con IA, chat en lenguaje natural |
 | **Sugerencias precalculadas** en `data/suggestions.ttl` para ejecutar sin credenciales | — |
@@ -410,7 +410,7 @@ SonarCloud queda como extra: ofrece un panel más completo, pero requiere config
 
 #### 4.9.6 Gestión del proyecto
 
-- **GitHub Projects** con 4 sprints semanales.
+- **GitHub Projects** con 2 sprints: del 26 de noviembre al 4 de diciembre y del 5 al 10 de diciembre.
 - Issues etiquetadas por tipo (`feature`, `bug`, `docs`, `ci`) y por objetivo específico (`OE1`…`OEn`).
 - Milestones por objetivo específico.
 - Ramas `main` (protegida, solo con PR y CI en verde), `develop` y `feature/<issue>-<descripción>`.
@@ -479,12 +479,12 @@ Los umbrales definitivos se fijarán en la hipótesis revisada de `00-planteamie
 
 ## 7. Planificación
 
-| Sprint | Objetivo | Entregables |
-|---|---|---|
-| **1** | Cimientos | Repo, ramas, CI básico, Compose con Fuseki · ontología mínima y shapes · caso de estudio y *ground truth* · **prueba de concepto del Copilot SDK** · ADRs iniciales |
-| **2** | Grafo con trazabilidad explícita | 3 parsers · mapeo a RDF · carga en Fuseki · enlaces explícitos · validación SHACL · CLI · tests unitarios |
-| **3** | Interfaz e IA | Streamlit (3 pantallas) · consultas Q1-Q6 · enlaces sugeridos con IA · tests funcionales |
-| **4** | Evaluación y entrega | Experimento de evaluación · documentación y matriz de trazabilidad · release en GHCR · ensayo de la demo · margen para imprevistos |
+| Sprint | Fechas | Objetivo | Entregables |
+|---|---|---|---|
+| **1** | 26 nov a 4 dic | Requisitos, estimación, cimientos y base del grafo | Requisitos del proyecto en EARS y estimación con COSYSMO · repo, ramas, CI y Compose con Fuseki · ontología, modelo de dominio y caso de estudio con *ground truth* · **prueba de concepto del Copilot SDK** · ADR · parsers, mapeo a RDF, shapes, consultas Q1-Q6 y cliente de Fuseki |
+| **2** | 5 a 10 dic | Integración, IA, interfaz y entrega | Enlaces explícitos y CLI · sugerencias de enlaces con IA · pantallas de cobertura e impacto y aceptación de sugerencias · tests funcionales · `make all` y publicación · experimento de evaluación y ensayo de la demo |
+
+La asignación de tareas a cada sprint y su prioridad se gestionan en el tablero del proyecto. El [plan de trabajo](02-plan-de-trabajo.md) recoge las tareas y sus dependencias.
 
 ---
 
@@ -496,7 +496,7 @@ Los umbrales definitivos se fijarán en la hipótesis revisada de `00-planteamie
 | La gramática SysML v2 crece más de lo previsto | Medio | Subconjunto cerrado y documentado en un ADR. El caso de estudio se escribe ajustado a ese subconjunto |
 | La respuesta del LLM no es determinista o está mal formada | Medio | JSON validado con esquema. Tests con respuestas grabadas. Las sugerencias nunca entran en `main` sin aprobación |
 | Limitaciones visuales de Streamlit | Bajo | `st-cytoscape` para el grafo. Priorizar la claridad de la demo frente al diseño |
-| Retrasos acumulados | Alto | El sprint 4 incluye margen. Los extras (sección 10) solo se abordan con el MVP terminado |
+| Retrasos acumulados | Alto | Las tareas se ordenan por dependencias y prioridad en el tablero. Tras el sprint 2 no queda margen, así que los extras (sección 10) solo se abordan con el MVP terminado |
 
 ---
 
