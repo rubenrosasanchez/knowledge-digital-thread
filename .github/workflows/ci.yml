@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, tests y métricas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependencias
+        run: uv sync --locked
+
+      - name: Ruff (lint)
+        run: uv run ruff check src tests
+
+      - name: Ruff (formato)
+        run: uv run ruff format --check src tests
+
+      - name: Tests con cobertura
+        run: |
+          uv run pytest -m "not functional" \
+            --cov --cov-report=term --cov-report=xml --cov-report=html
+
+      - name: Complejidad ciclomática (radon)
+        run: |
+          uv run radon cc src -s -a | tee radon-cc.txt
+          uv run radon mi src -s | tee radon-mi.txt
+
+      - name: Resumen de métricas
+        if: always()
+        run: |
+          {
+            echo "## Cobertura"
+            echo '```'
+            uv run coverage report 2>/dev/null || echo "Sin datos de cobertura"
+            echo '```'
+            echo "## Complejidad ciclomática"
+            echo '```'
+            cat radon-cc.txt 2>/dev/null || echo "Sin datos de radon"
+            echo '```'
+            echo "## Índice de mantenibilidad"
+            echo '```'
+            cat radon-mi.txt 2>/dev/null || echo "Sin datos de radon"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-calidad
+          path: |
+            coverage.xml
+            htmlcov/
+            radon-cc.txt
+            radon-mi.txt
+          if-no-files-found: ignore
