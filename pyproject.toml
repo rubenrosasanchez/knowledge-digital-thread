@@ -7,6 +7,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "httpx>=0.28",
     "rdflib>=7.1",
+    "streamlit>=1.68",
     "typer>=0.15",
 ]
 
