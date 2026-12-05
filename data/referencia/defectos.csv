@@ -1,0 +1,6 @@
+id,tipo,artefacto,descripcion,enlace_omitido
+DEF-01,requisito sin satisfacer,REQ-004,"Se omite el satisfy de REQ-004 por PART-Radio, su única parte.",REQ-004 satisfiedBy PART-Radio
+DEF-02,requisito sin satisfacer,REQ-009,"Se omite el satisfy de REQ-009 por PART-GPS, su única parte.",REQ-009 satisfiedBy PART-GPS
+DEF-03,prueba sin etiqueta,TC-04,TC-04 pierde la etiqueta @REQ-004; REQ-004 no tiene otra prueba.,TC-04 validatesRequirement REQ-004
+DEF-04,prueba sin etiqueta,TC-08,TC-08 pierde la etiqueta @REQ-008; REQ-008 no tiene otra prueba.,TC-08 validatesRequirement REQ-008
+DEF-05,prueba sin etiqueta,TC-10,TC-10 pierde la etiqueta @REQ-010; REQ-010 no tiene otra prueba.,TC-10 validatesRequirement REQ-010
