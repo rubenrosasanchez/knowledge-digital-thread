@@ -36,7 +36,11 @@ jobs:
       - name: Tests con cobertura
         run: |
           uv run pytest -m "not functional" \
-            --cov --cov-report=term --cov-report=xml --cov-report=html
+            --cov --cov-report=term --cov-report=xml --cov-report=html \
+            --junitxml=junit.xml
+
+      - name: Documentación (MkDocs y matrices)
+        run: uv run --locked --group docs mkdocs build --strict
 
       - name: Complejidad ciclomática (radon)
         run: |
@@ -71,4 +75,6 @@ jobs:
             htmlcov/
             radon-cc.txt
             radon-mi.txt
+            junit.xml
+            site/
           if-no-files-found: ignore
