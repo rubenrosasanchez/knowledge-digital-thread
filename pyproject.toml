@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "httpx>=0.28",
+    "pyyaml>=6.0.4",
     "rdflib>=7.1",
     "typer>=0.15",
 ]
@@ -16,6 +17,9 @@ dev = [
     "pytest-cov>=6.0",
     "radon>=6.0",
     "ruff>=0.9",
+]
+docs = [
+    "mkdocs-material>=9.6",
 ]
 
 [build-system]
@@ -38,6 +42,7 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
     "functional: pruebas que necesitan servicios externos (Fuseki)",
+    "req(*ids): requisitos de docs/requisitos.yml que verifica la prueba",
 ]
 
 [tool.coverage.run]

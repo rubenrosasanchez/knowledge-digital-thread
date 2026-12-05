@@ -221,3 +221,7 @@ __marimo__/
 
 # Informes de calidad generados por el CI
 radon-*.txt
+
+# Documentación generada
+docs/trazabilidad/
+junit.xml

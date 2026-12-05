@@ -1,0 +1,61 @@
+site_name: Digital Thread
+site_description: Digital Thread para la Ingeniería de Sistemas basado en grafos de conocimiento
+repo_url: https://github.com/rubenrosasanchez/knowledge-digital-thread
+repo_name: knowledge-digital-thread
+edit_uri: edit/develop/docs/
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  language: es
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+
+# Genera docs/trazabilidad/ (matriz y VCRM) antes de cada build.
+hooks:
+  - docs/_hooks/trazabilidad.py
+
+exclude_docs: |
+  _hooks/
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+      # Conserva las tildes en las anclas, como los enlaces internos de los documentos.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Inicio: index.md
+  - Planteamiento: 00-planteamiento.md
+  - Arquitectura: 01-arquitectura.md
+  - Plan de trabajo: 02-plan-de-trabajo.md
+  - Requisitos: 03-requisitos.md
+  - Estimación COSYSMO: 04-estimacion-cosysmo.md
+  - Trazabilidad:
+      - Matriz de trazabilidad: trazabilidad/matriz.md
+      - Matriz de verificación (VCRM): trazabilidad/vcrm.md
