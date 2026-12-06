@@ -4,10 +4,10 @@ Se ejecutan con rdflib sobre dos grafos: el grafo de ejemplo (resultados calcula
 el grafo de cada versión del caso de estudio, construido aquí a partir de
 ``data/ground-truth.csv`` (resultados de ``data/referencia/consultas-esperadas.json``).
 
-Los marcadores RF-25 a RF-30 están en las pruebas del caso de estudio: su criterio es consultar
-el caso de estudio y comparar con los datos de referencia. El grafo que se construye aquí tiene
-exactamente los artefactos y los enlaces explícitos de cada versión, que es lo que debe dejar en
-main la ingesta (RF-31). Que la ingesta produzca ese grafo lo verifica RF-31, no estas pruebas.
+Las pruebas del caso de estudio no llevan marcador ``req`` (RF-25 a RF-30): el criterio de esos
+requisitos es consultar el caso de estudio ingerido por la herramienta, y aquí el grafo se
+construye a partir de los datos de referencia. Se marcarán cuando la ingesta (D2 a D5) genere el
+grafo, como se hizo con el RNF-01 en las pruebas de la ontología y con las shapes SHACL (C4).
 """
 
 import csv
@@ -174,7 +174,6 @@ def test_el_grafo_del_caso_tiene_todos_los_artefactos(caso):
     assert len(set(grafo.subjects(RDF.type, OSLC_QM.TestCase))) == 10
 
 
-@pytest.mark.req("RF-25")
 def test_q1_en_el_caso_de_estudio(caso):
     grafo, esperadas = caso
     filas = ejecutar(grafo, "Q1", id=esperadas["Q1"]["parametro"])
@@ -182,27 +181,23 @@ def test_q1_en_el_caso_de_estudio(caso):
     assert columna(filas, "prueba") == esperadas["Q1"]["pruebas"]
 
 
-@pytest.mark.req("RF-26")
 def test_q2_en_el_caso_de_estudio(caso):
     grafo, esperadas = caso
     filas = ejecutar(grafo, "Q2", id=esperadas["Q2"]["parametro"])
     assert columna(filas, "requisito") == esperadas["Q2"]["requisitos"]
 
 
-@pytest.mark.req("RF-28")
 def test_q3_en_el_caso_de_estudio(caso):
     grafo, esperadas = caso
     assert columna(ejecutar(grafo, "Q3"), "requisito") == esperadas["Q3"]["requisitos_sin_prueba"]
 
 
-@pytest.mark.req("RF-27")
 def test_q4_en_el_caso_de_estudio(caso):
     grafo, esperadas = caso
     filas = ejecutar(grafo, "Q4", id=esperadas["Q4"]["parametro"])
     assert columna(filas, "prueba") == esperadas["Q4"]["pruebas"]
 
 
-@pytest.mark.req("RF-30")
 def test_q5_en_el_caso_de_estudio(caso):
     grafo, esperadas = caso
     assert len(esperadas["Q5"]) == 2
@@ -211,7 +206,6 @@ def test_q5_en_el_caso_de_estudio(caso):
         assert columna(filas, "afectado") == consulta["afectados"], consulta["parametro"]
 
 
-@pytest.mark.req("RF-29")
 def test_q6_en_el_caso_de_estudio(caso):
     grafo, esperadas = caso
     assert ejecutar(grafo, "Q6") == [esperadas["Q6"]]
