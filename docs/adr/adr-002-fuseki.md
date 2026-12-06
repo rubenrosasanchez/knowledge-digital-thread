@@ -1,6 +1,6 @@
 ---
 status: "aceptado"
-date: 2026-11-27
+date: 2026-11-26
 type: "tecnología"
 tags:
   - "almacenamiento"
@@ -40,7 +40,7 @@ La decisión contribuye a los objetivos OE1 y OE2. El material de partida está 
 
 Se elige la opción "Apache Jena Fuseki (TDB2)", porque es open source, arranca rápido con poca memoria, implementa SPARQL 1.1 y el Graph Store Protocol completos y se configura con un fichero Turtle versionado.
 
-* El dataset se define en `docker/fuseki/config.ttl` con los grafos `<urn:dt:graph:main>` y `<urn:dt:graph:suggestions>` (RF-19).
+* El dataset se define en `docker/fuseki/config.ttl` (TDB2, con el grafo por defecto como unión de los grafos con nombre) y el servicio `fuseki-init` crea los grafos `<urn:dt:graph:main>` y `<urn:dt:graph:suggestions>` con `init-graphs.rq` (RF-19).
 * Los datos se cargan con el Graph Store Protocol (HTTP PUT de Turtle), que reemplaza el grafo entero en una sola operación: si la petición falla, el grafo anterior se mantiene (RF-20).
 * La imagen se construye con un Dockerfile propio que descarga la distribución oficial de Apache con versión fijada (RNF-05), y los datos persisten en un volumen Docker.
 * No se usa razonador: las relaciones inversas y transitivas se resuelven con *property paths* de SPARQL (`^`, `+`).

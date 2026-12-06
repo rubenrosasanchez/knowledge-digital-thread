@@ -1,6 +1,6 @@
 ---
 status: "aceptado"
-date: 2026-11-27
+date: 2026-11-26
 type: "tecnología"
 tags:
   - "modelo de datos"
@@ -60,7 +60,7 @@ Se descarta la opción "Property graph (Neo4j)", porque no está estandarizado, 
 
 * `tests/fixtures/grafo-ejemplo.ttl` y `ontology/dt.ttl` cargan con `rdflib` en los tests unitarios (C1).
 * Los tests del mapeo (D5) comprueban que las URIs son estables y que se usan los términos OSLC y Dublin Core.
-* La revisión del PR de la ontología comprueba que `dt:` no pasa de seis términos.
+* El test `test_la_ontologia_anade_como_maximo_seis_terminos_propios` comprueba que `dt:` no pasa de seis términos.
 
 ## Pros y contras de las opciones
 

@@ -1,6 +1,6 @@
 ---
 status: "aceptado"
-date: 2026-11-27
+date: 2026-11-26
 type: "patrón"
 tags:
   - "enlazado"

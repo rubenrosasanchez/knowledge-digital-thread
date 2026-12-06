@@ -1,6 +1,6 @@
 ---
 status: "aceptado"
-date: 2026-11-27
+date: 2026-11-26
 type: "arquitectura"
 tags:
   - "lenguaje"
@@ -17,7 +17,7 @@ tags:
 
 El sistema tiene varias piezas: parsers de ReqIF, SysML v2 y Gherkin, mapeo a RDF, enlazado con IA, validación SHACL, consultas SPARQL, una CLI y una interfaz web. Hay que decidir en qué lenguaje se escriben y cómo se comunican la interfaz y el núcleo.
 
-Hay dos sprints y la entrega es el 9 de diciembre. Todo el sistema debe configurarse, construirse, probarse, documentarse, desplegarse y ejecutarse con un único comando (RNF-04), y las versiones de las dependencias deben estar fijadas (RNF-05). La decisión contribuye a los objetivos OE1 y OE2. El material de partida está en las secciones [4.2](../01-arquitectura.md#42-ingesta-parsers), [4.7](../01-arquitectura.md#47-núcleo-y-cli) y [4.8](../01-arquitectura.md#48-interfaz-de-usuario) de la arquitectura.
+Hay dos sprints y la entrega es el 10 de diciembre. Todo el sistema debe configurarse, construirse, probarse, documentarse, desplegarse y ejecutarse con un único comando (RNF-04), y las versiones de las dependencias deben estar fijadas (RNF-05). La decisión contribuye a los objetivos OE1 y OE2. El material de partida está en las secciones [4.2](../01-arquitectura.md#42-ingesta-parsers), [4.7](../01-arquitectura.md#47-núcleo-y-cli) y [4.8](../01-arquitectura.md#48-interfaz-de-usuario) de la arquitectura.
 
 ¿Usamos un solo lenguaje con la interfaz llamando directamente al núcleo, o separamos backend y frontend con una API?
 
@@ -53,7 +53,8 @@ Python cubre con librerías maduras todas las piezas del sistema:
 | Modelo de dominio | `dataclasses` (librería estándar) |
 | RDF y SPARQL en memoria | `rdflib` |
 | Validación SHACL | `pyshacl` |
-| Cliente de Fuseki (Graph Store Protocol y SPARQL) | `httpx` |
+| Cliente de Fuseki: carga (Graph Store Protocol) | `httpx` |
+| Cliente de Fuseki: consultas SPARQL | `SPARQLWrapper` |
 | Sugerencias con IA | GitHub Copilot SDK |
 | Línea de comandos | `typer` |
 | Interfaz web y visor del grafo | `streamlit` y `st-cytoscape` |
