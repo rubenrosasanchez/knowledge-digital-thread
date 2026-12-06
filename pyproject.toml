@@ -8,6 +8,7 @@ dependencies = [
     "httpx>=0.28",
     "pyyaml>=6.0.4",
     "rdflib>=7.1",
+    "sparqlwrapper>=2.0.0",
     "streamlit>=1.68",
     "typer>=0.15",
 ]
