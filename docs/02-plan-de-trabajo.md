@@ -4,7 +4,7 @@ Este documento reparte el desarrollo de `knowledge-digital-thread` en tareas que
 
 Cada tarea se registra como una issue de GitHub con una etiqueta de tipo (`feature`, `bug`, `docs`, `ci`, `chore`), una de flujo (A a E) y una de objetivo específico (OE1 a OE6). Las tareas sin dependencias se pueden empezar desde el primer momento. Las demás indican qué tarea necesitan.
 
-Versión actual: 1.3. Los cambios de cada versión están en el [historial](#historial-de-versiones) del final. La prioridad y el sprint de cada tarea se gestionan en el tablero del proyecto y no se repiten aquí.
+Versión actual: 1.4. Los cambios de cada versión están en el [historial](#historial-de-versiones) del final. La prioridad y el sprint de cada tarea se gestionan en el tablero del proyecto y no se repiten aquí.
 
 ## Orden de arranque
 
@@ -41,7 +41,7 @@ El modelo de dominio (D1) y el grafo de ejemplo (C1) son los que más tareas des
 | A10 | Completar `00-planteamiento.md` según la Actividad 0, incluido el estado de la cuestión | Ninguna | OE1 |
 | A11 | README del repositorio. El enlace a la página publicada lo añade B7 | Ninguna | OE1 |
 | A12 | Etiqueta `v0.1-planteamiento` | A10, A11 | OE1 |
-| A13 | Scripts de evaluación: precisión y exhaustividad de las sugerencias de IA y hoja de registro de la medición | C2, E3 | OE6 |
+| A13 | Scripts de evaluación: corrección de las consultas, defectos detectados y precisión y exhaustividad de las sugerencias de IA, y hoja de registro de la medición | C2, C4, C5, E3 | OE6 |
 
 ## Flujo B: plataforma, calidad y almacén
 
@@ -121,3 +121,4 @@ Si el Copilot SDK no funciona con las credenciales disponibles, el sistema carga
 | 1.1 | 2026-11-29 | Se elimina el registro de uso de IA de las convenciones y se añaden las tareas A10 a A12 (planteamiento, README y etiqueta) |
 | 1.2 | 2026-12-01 | Se corrigen las dependencias de A8, A11, B5, B6, D6, D7, E3 y E7, se añaden B8, B9 y A13, A7 pasa a cuatro ADR, A9 incluye el informe de evaluación y E6 el botón de re-ingesta, se recoge la propuesta de OpenSpec como criterio de D2, E3, C4 y E5, y el caso de estudio se reduce a unos 10 requisitos, 8 partes y 10 pruebas (también en la arquitectura, que pasa a la versión 0.3) |
 | 1.3 | 2026-12-01 | Los requisitos (A4) y la estimación (A5) pasan a ir antes del desarrollo: A5 depende de A4, y C1, C2 y D1 dependen de A5. Se añade la sección de orden de arranque y se sustituye el reparto cerrado por la toma de tareas por cola. La planificación de la arquitectura pasa de cuatro sprints semanales a los dos sprints reales |
+| 1.4 | 2026-12-06 | A13 pasa a incluir los scripts de la corrección de las consultas y de los defectos detectados, además de las sugerencias de IA, y depende también de C4 y C5 (RF-43 y [protocolo de evaluación](06-protocolo-evaluacion.md)) |
