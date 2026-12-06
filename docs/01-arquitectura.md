@@ -188,7 +188,7 @@ Cada sección sigue la misma estructura: **responsabilidad**, **alcance** (lo qu
 | Requisito satisfecho por parte | `oslc_rm:satisfiedBy` |
 | Caso de prueba que valida un requisito | `oslc_qm:validatesRequirement` |
 | Identificador, título, descripción | `dcterms:identifier`, `dcterms:title`, `dcterms:description` |
-| Enlace sugerido por IA | `dt:SuggestedLink` con `dt:subject`, `dt:predicate`, `dt:object`, `dt:confidence`, `dt:rationale`, `dt:status` |
+| Enlace sugerido por IA | `dt:SuggestedLink` (subclase de `rdf:Statement`) con `rdf:subject`, `rdf:predicate`, `rdf:object`, `dt:confidence`, `dt:rationale`, `dt:status` |
 | Fichero de origen | `dt:sourceFile` |
 
 **Tecnologías**
