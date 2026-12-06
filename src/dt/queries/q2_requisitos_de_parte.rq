@@ -1,0 +1,15 @@
+# Q2. Requisitos que satisface una parte.
+#
+# Parámetro: ?id, identificador de la parte (dcterms:identifier), p. ej. "PART-Battery".
+
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX dt:      <https://w3id.org/kdt/def#>
+PREFIX oslc_rm: <http://open-services.net/ns/rm#>
+
+SELECT DISTINCT ?requisito WHERE {
+  ?p a dt:Part ;
+     dcterms:identifier ?id .
+  ?r oslc_rm:satisfiedBy ?p ;
+     dcterms:identifier ?requisito .
+}
+ORDER BY ?requisito
