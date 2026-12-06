@@ -182,8 +182,32 @@ def test_la_version_sin_defectos_no_tiene_huecos():
 def test_las_violaciones_esperadas_son_las_que_dan_los_huecos_de_la_version_con_defectos():
     esperadas = leer_csv(DATA / "referencia" / "violaciones-shacl-esperadas.csv")
     assert {(f["shape"], f["nodo"]) for f in esperadas} == huecos("con-defectos")
-    defectos = {f["id"] for f in leer_csv(DATA / "referencia" / "defectos.csv")}
+    defectos = {
+        f["id"]
+        for f in leer_csv(DATA / "referencia" / "defectos.csv")
+        if f["tipo"] != "omisión sin violación"
+    }
     assert {f["defecto"] for f in esperadas} == defectos
+
+
+def test_cada_defecto_indica_el_lugar_donde_se_inyecta():
+    defectos = leer_csv(DATA / "referencia" / "defectos.csv")
+    for defecto in defectos:
+        sin = (DATA / "sin-defectos" / defecto["fichero"]).read_text(encoding="utf-8")
+        con = (DATA / "con-defectos" / defecto["fichero"]).read_text(encoding="utf-8")
+        linea = sin.splitlines()[int(defecto["linea_sin_defectos"]) - 1]
+        assert linea.strip() == defecto["elemento_omitido"], defecto["id"]
+        assert defecto["elemento_omitido"] not in con, defecto["id"]
+
+
+def test_cada_enlace_implicito_tiene_su_defecto_documentado():
+    defectos = {
+        f["id"]: f["enlace_omitido"] for f in leer_csv(DATA / "referencia" / "defectos.csv")
+    }
+    implicitos = [f for f in verdad() if f["implicito_con_defectos"] == "si"]
+    assert {f["motivo"] for f in implicitos} == set(defectos)
+    for f in implicitos:
+        assert defectos[f["motivo"]] == f"{f['origen']} {f['relacion']} {f['destino']}"
 
 
 def test_las_respuestas_esperadas_coinciden_con_los_enlaces_de_referencia():

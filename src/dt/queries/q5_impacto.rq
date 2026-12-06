@@ -1,0 +1,17 @@
+# Q5. Impacto: artefactos alcanzables desde un artefacto siguiendo oslc_rm:satisfiedBy y
+# oslc_qm:validatesRequirement en ambos sentidos, sin contar el propio artefacto.
+#
+# Parámetro: ?id, identificador del artefacto de origen (dcterms:identifier), p. ej.
+# "REQ-001" o "PART-Frame". No necesita razonador: el recorrido lo hace el property path.
+
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oslc_qm: <http://open-services.net/ns/qm#>
+PREFIX oslc_rm: <http://open-services.net/ns/rm#>
+
+SELECT DISTINCT ?afectado WHERE {
+  ?origen dcterms:identifier ?id .
+  ?origen (oslc_rm:satisfiedBy|^oslc_rm:satisfiedBy|oslc_qm:validatesRequirement|^oslc_qm:validatesRequirement)+ ?nodo .
+  FILTER(?nodo != ?origen)
+  ?nodo dcterms:identifier ?afectado .
+}
+ORDER BY ?afectado

@@ -34,15 +34,26 @@ Hay dos tipos: `satisfiedBy` (de un requisito a una parte) y `validatesRequireme
 
 ## Defectos inyectados (versión con defectos)
 
-| Defecto | Qué falta | Violaciones SHACL |
-|---|---|---|
-| DEF-01 | `satisfy` de REQ-004 | Requisito sin satisfacer (REQ-004) |
-| DEF-02 | `satisfy` de REQ-009 | Requisito sin satisfacer (REQ-009) |
-| DEF-03 | Etiqueta `@REQ-004` en TC-04 | Prueba huérfana (TC-04) y requisito sin verificar (REQ-004) |
-| DEF-04 | Etiqueta `@REQ-008` en TC-08 | Prueba huérfana (TC-08) y requisito sin verificar (REQ-008) |
-| DEF-05 | Etiqueta `@REQ-010` en TC-10 | Prueba huérfana (TC-10) y requisito sin verificar (REQ-010) |
+`referencia/defectos.csv` los lista todos con su identificador, su tipo y el lugar donde se inyectan: el fichero (relativo a la carpeta de cada versión), la línea de la versión sin defectos que se ha quitado y el elemento quitado.
 
-Son 8 violaciones en total. Además hay cuatro **omisiones sin violación** (REQ-002 con PART-Motors, REQ-003 con PART-Battery, REQ-006 con PART-Radio y REQ-007 con PART-Motors): son enlaces implícitos que SHACL no detecta, porque esos requisitos siguen satisfechos por otra parte.
+| Defecto | Qué falta | Dónde | Violaciones SHACL |
+|---|---|---|---|
+| DEF-01 | `satisfy` de REQ-004 | `modelo.sysml`, línea 37 | Requisito sin satisfacer (REQ-004) |
+| DEF-02 | `satisfy` de REQ-009 | `modelo.sysml`, línea 46 | Requisito sin satisfacer (REQ-009) |
+| DEF-03 | Etiqueta `@REQ-004` en TC-04 | `pruebas/comunicaciones.feature`, línea 4 | Prueba huérfana (TC-04) y requisito sin verificar (REQ-004) |
+| DEF-04 | Etiqueta `@REQ-008` en TC-08 | `pruebas/vuelo.feature`, línea 10 | Prueba huérfana (TC-08) y requisito sin verificar (REQ-008) |
+| DEF-05 | Etiqueta `@REQ-010` en TC-10 | `pruebas/vuelo.feature`, línea 16 | Prueba huérfana (TC-10) y requisito sin verificar (REQ-010) |
+
+Son 8 violaciones en total. Además hay cuatro **omisiones sin violación**: son enlaces implícitos que SHACL no detecta, porque esos requisitos siguen satisfechos por otra parte.
+
+| Omisión | Qué falta | Dónde |
+|---|---|---|
+| OMISION-1 | `satisfy` de REQ-002 por PART-Motors | `modelo.sysml`, línea 34 |
+| OMISION-2 | `satisfy` de REQ-003 por PART-Battery | `modelo.sysml`, línea 36 |
+| OMISION-3 | `satisfy` de REQ-006 por PART-Radio | `modelo.sysml`, línea 41 |
+| OMISION-4 | `satisfy` de REQ-007 por PART-Motors | `modelo.sysml`, línea 43 |
+
+Las líneas son las de la versión sin defectos, donde sí está el elemento.
 
 La versión sin defectos sirve para medir los falsos positivos de la validación: no debe dar ninguna violación.
 

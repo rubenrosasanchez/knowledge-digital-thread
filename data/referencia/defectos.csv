@@ -1,6 +1,10 @@
-id,tipo,artefacto,descripcion,enlace_omitido
-DEF-01,requisito sin satisfacer,REQ-004,"Se omite el satisfy de REQ-004 por PART-Radio, su única parte.",REQ-004 satisfiedBy PART-Radio
-DEF-02,requisito sin satisfacer,REQ-009,"Se omite el satisfy de REQ-009 por PART-GPS, su única parte.",REQ-009 satisfiedBy PART-GPS
-DEF-03,prueba sin etiqueta,TC-04,TC-04 pierde la etiqueta @REQ-004; REQ-004 no tiene otra prueba.,TC-04 validatesRequirement REQ-004
-DEF-04,prueba sin etiqueta,TC-08,TC-08 pierde la etiqueta @REQ-008; REQ-008 no tiene otra prueba.,TC-08 validatesRequirement REQ-008
-DEF-05,prueba sin etiqueta,TC-10,TC-10 pierde la etiqueta @REQ-010; REQ-010 no tiene otra prueba.,TC-10 validatesRequirement REQ-010
+id,tipo,artefacto,descripcion,enlace_omitido,fichero,linea_sin_defectos,elemento_omitido
+DEF-01,requisito sin satisfacer,REQ-004,"Se omite el satisfy de REQ-004 por PART-Radio, su única parte.",REQ-004 satisfiedBy PART-Radio,modelo.sysml,37,satisfy alcanceRadio by radio;
+DEF-02,requisito sin satisfacer,REQ-009,"Se omite el satisfy de REQ-009 por PART-GPS, su única parte.",REQ-009 satisfiedBy PART-GPS,modelo.sysml,46,satisfy precisionPosicion by gps;
+DEF-03,prueba sin etiqueta,TC-04,TC-04 pierde la etiqueta @REQ-004; REQ-004 no tiene otra prueba.,TC-04 validatesRequirement REQ-004,pruebas/comunicaciones.feature,4,@REQ-004
+DEF-04,prueba sin etiqueta,TC-08,TC-08 pierde la etiqueta @REQ-008; REQ-008 no tiene otra prueba.,TC-08 validatesRequirement REQ-008,pruebas/vuelo.feature,10,@REQ-008
+DEF-05,prueba sin etiqueta,TC-10,TC-10 pierde la etiqueta @REQ-010; REQ-010 no tiene otra prueba.,TC-10 validatesRequirement REQ-010,pruebas/vuelo.feature,16,@REQ-010
+OMISION-1,omisión sin violación,REQ-002,"Se omite el satisfy de REQ-002 por PART-Motors; PART-Payload y PART-Frame lo siguen satisfaciendo.",REQ-002 satisfiedBy PART-Motors,modelo.sysml,34,satisfy cargaMaxima by motors;
+OMISION-2,omisión sin violación,REQ-003,"Se omite el satisfy de REQ-003 por PART-Battery; PART-Frame lo sigue satisfaciendo.",REQ-003 satisfiedBy PART-Battery,modelo.sysml,36,satisfy pesoMaximo by battery;
+OMISION-3,omisión sin violación,REQ-006,"Se omite el satisfy de REQ-006 por PART-Radio; PART-Battery lo sigue satisfaciendo.",REQ-006 satisfiedBy PART-Radio,modelo.sysml,41,satisfy bateriaBaja by radio;
+OMISION-4,omisión sin violación,REQ-007,"Se omite el satisfy de REQ-007 por PART-Motors; PART-FlightCtrl lo sigue satisfaciendo.",REQ-007 satisfiedBy PART-Motors,modelo.sysml,43,satisfy viento by motors;

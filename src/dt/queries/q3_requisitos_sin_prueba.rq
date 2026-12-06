@@ -1,0 +1,14 @@
+# Q3. Requisitos que ninguna prueba valida.
+#
+# Sin parámetros.
+
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oslc_qm: <http://open-services.net/ns/qm#>
+PREFIX oslc_rm: <http://open-services.net/ns/rm#>
+
+SELECT DISTINCT ?requisito WHERE {
+  ?r a oslc_rm:Requirement ;
+     dcterms:identifier ?requisito .
+  FILTER NOT EXISTS { ?t oslc_qm:validatesRequirement ?r }
+}
+ORDER BY ?requisito
