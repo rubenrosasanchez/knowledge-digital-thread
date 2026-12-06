@@ -12,6 +12,7 @@ Construcción de un Digital Thread para la Ingeniería de Sistemas basado en tec
 | [Requisitos](03-requisitos.md) | Requisitos funcionales y no funcionales en patrones EARS |
 | [Estimación COSYSMO](04-estimacion-cosysmo.md) | Esfuerzo estimado de ingeniería de sistemas |
 | [Línea base y riesgos](05-linea-base-y-riesgos.md) | Alcance, plazo y esfuerzo de referencia, seguimiento y registro de riesgos |
+| [Protocolo de evaluación](06-protocolo-evaluacion.md) | Preguntas, métricas, umbrales, sesión de medición y amenazas a la validez |
 | [ADR-001: RDF frente a property graph](adr/adr-001-rdf.md) | Decisión del modelo de datos del grafo |
 | [ADR-002: Fuseki como triplestore](adr/adr-002-fuseki.md) | Elección del almacén RDF frente a GraphDB y Oxigraph |
 | [ADR-004: Enlazado híbrido](adr/adr-004-enlazado-hibrido.md) | Enlaces explícitos y sugerencias de IA en un grafo separado |
