@@ -1,0 +1,42 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix oslc_qm: <http://open-services.net/ns/qm#> .
+@prefix oslc_rm: <http://open-services.net/ns/rm#> .
+@prefix dtsh:    <https://w3id.org/kdt/shapes#> .
+
+# Shapes SHACL de trazabilidad (C4).
+#
+# Detectan los tres huecos de trazabilidad del hilo digital:
+#   RequirementSatisfiedShape: requisito que ninguna parte satisface.
+#   RequirementVerifiedShape:  requisito que ninguna prueba valida.
+#   TestCaseLinkedShape:       prueba que no valida ningún requisito (huérfana).
+#
+# Los mensajes coinciden con data/referencia/violaciones-shacl-esperadas.csv. La validación
+# genera un informe y no impide la carga de los datos (RF-24).
+
+dtsh:RequirementSatisfiedShape
+    a sh:NodeShape ;
+    sh:targetClass oslc_rm:Requirement ;
+    sh:property [
+        sh:path oslc_rm:satisfiedBy ;
+        sh:minCount 1 ;
+        sh:message "El requisito no tiene ninguna parte que lo satisfaga."@es ;
+    ] .
+
+# La relación va de la prueba al requisito, así que se recorre en sentido inverso.
+dtsh:RequirementVerifiedShape
+    a sh:NodeShape ;
+    sh:targetClass oslc_rm:Requirement ;
+    sh:property [
+        sh:path [ sh:inversePath oslc_qm:validatesRequirement ] ;
+        sh:minCount 1 ;
+        sh:message "Ningún caso de prueba valida el requisito."@es ;
+    ] .
+
+dtsh:TestCaseLinkedShape
+    a sh:NodeShape ;
+    sh:targetClass oslc_qm:TestCase ;
+    sh:property [
+        sh:path oslc_qm:validatesRequirement ;
+        sh:minCount 1 ;
+        sh:message "El caso de prueba no valida ningún requisito."@es ;
+    ] .
