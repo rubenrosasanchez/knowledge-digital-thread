@@ -181,6 +181,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
+    { name = "jsonschema" },
     { name = "lark" },
     { name = "pyshacl" },
     { name = "pyyaml" },
@@ -204,6 +205,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.28" },
+    { name = "jsonschema", specifier = ">=4.23" },
     { name = "lark", specifier = ">=1.2" },
     { name = "pyshacl", specifier = ">=0.40.2" },
     { name = "pyyaml", specifier = ">=6.0.4" },
