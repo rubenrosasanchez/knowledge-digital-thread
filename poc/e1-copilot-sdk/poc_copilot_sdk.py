@@ -23,14 +23,15 @@ FALLBACK_SUGGESTIONS_TTL = """@prefix dt: <https://w3id.org/kdt/def#> .
 
 # Sugerencias precalculadas (fallback cuando Copilot SDK no está disponible)
 <https://w3id.org/kdt/id/req/REQ-001>
-    oslc_rm:satisfiedBy <https://w3id.org/kdt/id/part/PART-IMU> ;
-    oslc_qm:validatedBy <https://w3id.org/kdt/id/tc/TC-01> .
+    oslc_rm:satisfiedBy <https://w3id.org/kdt/id/part/PART-IMU> .
+<https://w3id.org/kdt/id/tc/TC-01>
+    oslc_qm:validatesRequirement <https://w3id.org/kdt/id/req/REQ-001> .
 """
 
 
 async def probar_copilot_sdk() -> dict:
     try:
-        from copilot import CopilotClient, PermissionHandler
+        from copilot import CopilotClient
     except ImportError as exc:
         return {
             "estado": "fallback_activado",
@@ -44,9 +45,8 @@ async def probar_copilot_sdk() -> dict:
         await client.start()
         auth = await client.get_auth_status()
         session = await client.create_session(
-            model="gpt-4.1",
             github_token=token,
-            on_permission_request=PermissionHandler.approve_all,
+            available_tools=[],
         )
         respuesta = await session.send_and_wait(PROMPT_ENLACES)
         await session.disconnect()
