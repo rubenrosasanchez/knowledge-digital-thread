@@ -71,7 +71,12 @@ class ReqifParseError(ValueError):
 
 
 def parse_reqif_file(path: str | Path) -> tuple[Requirement, ...]:
-    """Lee un fichero ``.reqif``; el fichero indicado en los errores es ``path``."""
+    """Lee un fichero ``.reqif``.
+
+    El fichero de la procedencia de cada requisito y de los errores es ``path`` en formato POSIX
+    (con ``/``), tal como se indica: quien llama pasa la ruta relativa al repositorio
+    (``data/sin-defectos/requisitos.reqif``) para que el resultado no dependa de la máquina.
+    """
     path = Path(path)
     data = path.read_bytes()
     try:

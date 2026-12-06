@@ -9,7 +9,7 @@
 
 - [x] 2.1 Implementar la lectura de `SPEC-OBJECT` a requisitos del modelo de dominio y verificar con tests los escenarios "Fichero con varios requisitos", "Caso de estudio" y "Requisito sin texto"
 - [x] 2.2 Tomar el identificador de `ReqIF.ForeignID` y verificar con tests los escenarios "Reingesta del mismo fichero" e "IDENTIFIER generado por la herramienta"
-- [x] 2.3 Registrar el fichero y la línea de cada requisito y verificar con un test el escenario "Línea del SPEC-OBJECT"
+- [x] 2.3 Registrar el fichero y la línea de cada requisito y verificar con tests los escenarios "Ruta del fichero" y "Línea del SPEC-OBJECT"
 - [x] 2.4 Gestionar los errores con `ReqifParseError` y verificar con tests los escenarios "Fichero que no es XML", "Documento que no cumple el esquema de ReqIF 1.2", "Un requisito sin identificador" e "Identificador fuera de la convención o repetido"
 
 ## 3. Integración

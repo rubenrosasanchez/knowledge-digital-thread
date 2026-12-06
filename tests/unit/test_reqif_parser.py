@@ -3,7 +3,7 @@
 import csv
 import re
 import xml.etree.ElementTree as ET
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from xml.sax.saxutils import quoteattr
 
 import pytest
@@ -216,6 +216,22 @@ def test_el_caso_de_estudio_produce_sus_diez_requisitos(carpeta):
     assert campos(requisitos) == requisitos_del_fichero(ruta)
     assert {r.id for r in requisitos} == requisitos_de_la_verdad_conocida()
     assert all(r.source.file == ruta.as_posix() for r in requisitos)
+
+
+REPOSITORIO = DATA.parent
+RELATIVA = "data/sin-defectos/requisitos.reqif"
+
+
+@pytest.mark.parametrize(
+    "ruta",
+    [RELATIVA, Path(RELATIVA), PureWindowsPath(r"data\sin-defectos\requisitos.reqif")],
+    ids=["texto", "Path", "Windows"],
+)
+def test_la_procedencia_es_la_ruta_indicada_en_formato_posix(ruta, monkeypatch):
+    # D5 guarda este nombre en dt:sourceFile: no debe depender de la máquina ni del sistema.
+    monkeypatch.chdir(REPOSITORIO)
+    requisitos = parse_reqif_file(ruta)
+    assert {r.source.file for r in requisitos} == {RELATIVA}
 
 
 def test_parse_reqif_file_indica_la_ruta_del_fichero_en_los_errores(tmp_path):

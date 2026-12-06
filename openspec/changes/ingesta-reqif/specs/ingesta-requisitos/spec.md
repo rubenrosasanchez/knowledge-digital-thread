@@ -36,7 +36,12 @@ El sistema SHALL tomar el identificador de cada requisito del atributo `ReqIF.Fo
 - **THEN** el requisito obtenido tiene el identificador `REQ-005`
 
 ### Requirement: Procedencia de cada requisito
-El sistema SHALL registrar en cada requisito el fichero y la línea del `SPEC-OBJECT` del que procede.
+El sistema SHALL registrar en cada requisito el fichero y la línea del `SPEC-OBJECT` del que procede. El fichero se guarda con la ruta tal como se indicó al ingerirlo y con `/` como separador, de modo que el resultado no dependa de la máquina; quien invoca el lector indica la ruta relativa al repositorio.
+
+#### Scenario: Ruta del fichero
+- **GIVEN** el fichero `data/sin-defectos/requisitos.reqif`
+- **WHEN** se ingiere el fichero con esa ruta relativa, también escrita con `\` como en Windows
+- **THEN** la procedencia de cada requisito es `data/sin-defectos/requisitos.reqif`
 
 #### Scenario: Línea del SPEC-OBJECT
 - **WHEN** se ingiere un fichero ReqIF

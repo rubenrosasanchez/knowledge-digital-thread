@@ -10,6 +10,7 @@ Issue: **D2 – Parser de ReqIF (#24)**. Objetivo específico: **OE3** (conector
 
 - Nuevo lector de ficheros ReqIF 1.2 (`.reqif`) en `src/dt/ingest/reqif_parser.py` que produce un `Requirement` del modelo de dominio (D1) por cada `SPEC-OBJECT`.
 - Los campos salen de tres atributos de texto, reconocidos por el nombre de su definición: `ReqIF.ForeignID` (identificador, con la convención de D1), `ReqIF.Name` (título, obligatorio) y `ReqIF.Text` (descripción, opcional). Es la convención que ya sigue el caso de estudio (`data/README.md`).
+- Cada requisito registra su procedencia: el fichero, con la ruta en formato POSIX tal como la indica quien invoca el lector (`data/sin-defectos/requisitos.reqif`), y la línea de su `SPEC-OBJECT`. Es lo que hace el parser de SysML v2 (D3) y lo que el mapeo a RDF (D5) guarda en `dt:sourceFile`, así que el grafo no depende de la máquina.
 - Antes de leerlo, el documento se valida contra el esquema oficial de ReqIF 1.2 (el XSD que trae la librería `reqif`).
 - Cualquier error lanza `ReqifParseError` con el fichero, la línea y el motivo, igual que `SysmlParseError` en D3: XML mal formado, raíz o espacio de nombres incorrectos, incumplimiento del esquema, falta del identificador o del título, identificador fuera de la convención o repetido y valores que no son de texto.
 
