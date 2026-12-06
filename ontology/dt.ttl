@@ -16,7 +16,8 @@
 # Los tres elementos de un enlace sugerido (sujeto, relación y objeto) usan el
 # vocabulario estándar de RDF (rdf:subject, rdf:predicate y rdf:object).
 #
-# Los espacios de nombres de dt: son provisionales hasta que se fije la convención de URIs (D1).
+# Las URIs de los artefactos siguen la convención de src/dt/model.py (D1):
+# https://w3id.org/kdt/id/{req|part|tc}/{ID}.
 
 <https://w3id.org/kdt/def>
     a owl:Ontology ;
