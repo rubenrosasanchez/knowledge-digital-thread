@@ -468,12 +468,12 @@ knowledge-digital-thread/
 
 | Métrica | Procedimiento | Referencia de comparación |
 |---|---|---|
-| Tiempo por pregunta de trazabilidad (s) | 6-8 preguntas (basadas en Q1-Q6) respondidas por 2-3 personas con la herramienta y sin ella | Revisión manual de los ficheros fuente |
+| Tiempo por pregunta de trazabilidad (s) | 4 preguntas (basadas en Q1, Q3, Q4 y Q5) respondidas por 2 personas, cada una con la herramienta en una mitad y sin ella en la otra | Revisión manual de los ficheros fuente |
 | Exhaustividad (*recall*) y precisión de las respuestas | Comparación con `data/ground-truth.csv` | Ídem |
 | Precisión de los enlaces sugeridos por IA | Sugerencias aceptadas frente a la *ground truth* | — |
 | Defectos inyectados detectados (%) | Informe SHACL frente a la lista de defectos inyectados | — |
 
-Los umbrales definitivos se fijarán en la hipótesis revisada de `00-planteamiento.md`.
+Los umbrales están en la hipótesis revisada de `00-planteamiento.md` y el procedimiento completo, en [06-protocolo-evaluacion.md](06-protocolo-evaluacion.md).
 
 ---
 
