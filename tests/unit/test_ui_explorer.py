@@ -48,18 +48,25 @@ def test_nodos_coloreados_por_tipo_en_grafo_ejemplo() -> None:
 
     stylesheet = build_cytoscape_stylesheet()
     styles_by_selector = {entry["selector"]: entry["style"] for entry in stylesheet}
-    assert styles_by_selector[".requirement"]["background-color"] == (
-        KIND_COLORS[ArtifactKind.REQUIREMENT]
+    assert (
+        styles_by_selector[".requirement"]["background-color"]
+        == (KIND_COLORS[ArtifactKind.REQUIREMENT])
     )
     assert styles_by_selector[".part"]["background-color"] == KIND_COLORS[ArtifactKind.PART]
-    assert styles_by_selector[".test_case"]["background-color"] == (
-        KIND_COLORS[ArtifactKind.TEST_CASE]
+    assert (
+        styles_by_selector[".test_case"]["background-color"]
+        == (KIND_COLORS[ArtifactKind.TEST_CASE])
     )
-    assert len({
-        styles_by_selector[".requirement"]["background-color"],
-        styles_by_selector[".part"]["background-color"],
-        styles_by_selector[".test_case"]["background-color"],
-    }) == 3
+    assert (
+        len(
+            {
+                styles_by_selector[".requirement"]["background-color"],
+                styles_by_selector[".part"]["background-color"],
+                styles_by_selector[".test_case"]["background-color"],
+            }
+        )
+        == 3
+    )
 
 
 @pytest.mark.req("RF-33")
