@@ -111,7 +111,7 @@ flowchart LR
 Sistema de ejemplo: un **dron de reparto**.
 
 1. `requisitos.reqif` contiene `REQ-001`: *"El dron debe tener una autonomía mínima de 30 minutos"*.
-2. `modelo.sysml` declara `part def Battery` y la relación `satisfy REQ-001 by battery`.
+2. `modelo.sysml` declara `requirement <'REQ-001'> autonomia`, `part <'PART-Battery'> battery` y la relación `satisfy autonomia by battery`.
 3. `pruebas/autonomia.feature` contiene el escenario `TC-07`, etiquetado como `@REQ-001`.
 4. `pruebas/viento.feature` contiene `TC-12` *"aterrizar con viento de 40 km/h"*, **sin etiqueta**. La IA propone enlazarlo con `REQ-009` (*"operar con viento ≤ 40 km/h"*).
 5. En la interfaz, al seleccionar `REQ-001`, se resalta la cadena `REQ-001 → Battery → TC-07`. La matriz de cobertura muestra `REQ-009` como **no verificado** hasta que se acepta la sugerencia.
@@ -153,7 +153,7 @@ Cada sección sigue la misma estructura: **responsabilidad**, **alcance** (lo qu
 | Incluido | Fuera de alcance |
 |---|---|
 | Un parser por formato, con tests unitarios | Gramática completa de SysML v2 |
-| Subconjunto de SysML v2: `package`, `part def`, `part`, `requirement` (por referencia), `satisfy … by …`, `verify` | Acciones, estados, conectores, puertos, restricciones |
+| Subconjunto de SysML v2: `package`, `part def`, `part`, `requirement` (por referencia), `satisfy … by …`, `verification` con `objective` y `verify` | Acciones, estados, conectores, puertos, restricciones |
 | Errores de parseo informativos (fichero, línea, motivo) | Ingesta incremental o en tiempo real |
 
 **Tecnologías**
