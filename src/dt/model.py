@@ -40,7 +40,7 @@ class ArtifactKind(Enum):
 
 
 # Tras el prefijo: letras y dígitos, con guiones solo entre ellos (PART-Flight-Ctrl, no PART--).
-_SUFFIX = re.compile(r"^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
+_SUFFIX = re.compile(r"^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\Z")
 
 
 def kind_of(artifact_id: str) -> ArtifactKind:

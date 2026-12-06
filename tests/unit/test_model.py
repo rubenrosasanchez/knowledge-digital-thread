@@ -41,7 +41,18 @@ def test_la_uri_se_construye_con_el_tipo_y_el_identificador(identificador, tipo,
 
 @pytest.mark.parametrize(
     "identificador",
-    ["", "REQ-", "req-001", "REQ001", "REQ-0 1", "REQ-001/x", "PART--Battery", "TC-07-", "X-1"],
+    [
+        "",
+        "REQ-",
+        "req-001",
+        "REQ001",
+        "REQ-0 1",
+        "REQ-001/x",
+        "PART--Battery",
+        "TC-07-",
+        "X-1",
+        "REQ-001\n",
+    ],
 )
 def test_un_identificador_fuera_de_la_convencion_se_rechaza(identificador):
     with pytest.raises(InvalidIdentifierError):
