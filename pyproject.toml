@@ -7,12 +7,15 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "httpx>=0.28",
     "jsonschema>=4.23",
+    "lxml>=6.2.1",
     "pyshacl>=0.40.2",
     "pyyaml>=6.0.4",
     "rdflib>=7.1",
+    "reqif>=0.1.1",
     "sparqlwrapper>=2.0.0",
     "streamlit>=1.68",
     "typer>=0.15",
+    "xmlschema>=4.3.2",
 ]
 
 [dependency-groups]
