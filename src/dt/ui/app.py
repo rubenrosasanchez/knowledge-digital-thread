@@ -1,20 +1,281 @@
-"""Punto de entrada de la interfaz web.
+"""Punto de entrada de la interfaz web en Streamlit (explorador del grafo)."""
 
-Por ahora solo muestra si Fuseki está accesible; las pantallas de explorador,
-cobertura e impacto llegan con E5 y E6.
-"""
+from __future__ import annotations
 
 import streamlit as st
+from rdflib import Graph
+from st_cytoscape import cytoscape
 
 from dt import __version__
+from dt.store.client import FusekiClient, FusekiError
 from dt.store.health import fuseki_is_up, fuseki_url
+from dt.ui.explorer import (
+    DEFAULT_EXAMPLE_GRAPH,
+    KIND_LABELS,
+    build_cytoscape_elements,
+    build_cytoscape_stylesheet,
+    build_sample_suggestions_graph,
+    get_node_details,
+    load_explorer_data,
+    load_ttl_graph,
+)
 
-st.set_page_config(page_title="Digital Thread", layout="wide")
-st.title("Digital Thread")
-st.caption(f"dt {__version__}")
+GRAPH_MAIN = "urn:dt:graph:main"
+GRAPH_SUGGESTIONS = "urn:dt:graph:suggestions"
 
-url = fuseki_url()
-if fuseki_is_up(url):
-    st.success(f"Fuseki accesible en {url}")
-else:
-    st.error(f"No se puede conectar con Fuseki en {url}")
+CUSTOM_CSS = """
+<style>
+    .stApp {
+        background: radial-gradient(circle at top right, #0E1A33 0%, #060A14 60%);
+    }
+    section[data-testid="stSidebar"] {
+        background-color: #090F1E;
+        border-right: 1px solid #1E293B;
+    }
+    .legend-card {
+        background-color: #0F172A;
+        border: 1px solid #1E293B;
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .legend-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.88rem;
+        color: #E2E8F0;
+    }
+    .legend-meta {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+    }
+    .legend-code {
+        font-family: monospace;
+        font-size: 0.74rem;
+        color: #94A3B8;
+    }
+    .shape-req {
+        width: 15px;
+        height: 15px;
+        background-color: #3B82F6;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+    .shape-part {
+        width: 15px;
+        height: 15px;
+        background-color: #10B981;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .shape-tc {
+        width: 12px;
+        height: 12px;
+        background-color: #F59E0B;
+        transform: rotate(45deg);
+        margin: 0 2px;
+        flex-shrink: 0;
+    }
+    .line-confirmed {
+        width: 22px;
+        border-top: 2.5px solid #94A3B8;
+        flex-shrink: 0;
+    }
+    .line-suggested {
+        width: 22px;
+        border-top: 2.5px dashed #A855F7;
+        flex-shrink: 0;
+    }
+</style>
+"""
+
+LEGEND_HTML = """
+<div class="legend-card">
+  <div class="legend-row">
+    <span class="shape-req"></span>
+    <div class="legend-meta">
+      <strong>Requisito</strong>
+      <span class="legend-code">oslc_rm:Requirement</span>
+    </div>
+  </div>
+  <div class="legend-row">
+    <span class="shape-part"></span>
+    <div class="legend-meta">
+      <strong>Parte</strong>
+      <span class="legend-code">dt:Part</span>
+    </div>
+  </div>
+  <div class="legend-row">
+    <span class="shape-tc"></span>
+    <div class="legend-meta">
+      <strong>Caso de prueba</strong>
+      <span class="legend-code">oslc_qm:TestCase</span>
+    </div>
+  </div>
+  <hr style="border-color: #1E293B; margin: 2px 0;" />
+  <div class="legend-row">
+    <span class="line-confirmed"></span>
+    <span>Enlace confirmado</span>
+  </div>
+  <div class="legend-row">
+    <span class="line-suggested"></span>
+    <span>Sugerencia IA (pendiente)</span>
+  </div>
+</div>
+"""
+
+
+def _load_graphs(source_mode: str, include_suggestions: bool) -> tuple[Graph, Graph | None]:
+    if source_mode == "Almacén Fuseki":
+        client = FusekiClient(fuseki_url())
+        main_graph = client.get_graph(GRAPH_MAIN)
+        sug_graph = client.get_graph(GRAPH_SUGGESTIONS) if include_suggestions else None
+        return main_graph, sug_graph
+
+    main_graph = load_ttl_graph(DEFAULT_EXAMPLE_GRAPH)
+    sug_graph = build_sample_suggestions_graph() if include_suggestions else None
+    return main_graph, sug_graph
+
+
+def main() -> None:
+    st.set_page_config(page_title="Digital Thread — Explorador", layout="wide")
+    st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+    st.title("Digital Thread — Explorador del grafo")
+    st.caption(f"dt {__version__}")
+
+    url = fuseki_url()
+    fuseki_ok = fuseki_is_up(url)
+
+    with st.sidebar:
+        st.header("Origen de datos")
+        options = ["Grafo de ejemplo (local)"]
+        if fuseki_ok:
+            options.append("Almacén Fuseki")
+        source_mode = st.radio("Fuente del grafo", options=options, index=0)
+        include_suggestions = st.checkbox(
+            "Mostrar enlaces sugeridos por IA",
+            value=True,
+            help="Dibuja con línea discontinua las sugerencias pendientes de revisión.",
+        )
+
+        st.divider()
+        st.subheader("Leyenda")
+        st.markdown(LEGEND_HTML, unsafe_allow_html=True)
+
+        st.divider()
+        if fuseki_ok:
+            st.success(f"Fuseki accesible en {url}")
+        else:
+            st.info(f"Fuseki no disponible ({url}); usando modo local.")
+
+    try:
+        main_graph, suggestions_graph = _load_graphs(source_mode, include_suggestions)
+    except FusekiError as exc:
+        st.error(f"Error al consultar Fuseki: {exc}")
+        return
+
+    explorer = load_explorer_data(main_graph, suggestions_graph)
+    if not explorer.nodes:
+        st.warning("El grafo seleccionado no contiene artefactos para mostrar.")
+        return
+
+    node_ids = list(explorer.nodes.keys())
+    current_selected: str | None = st.session_state.get("selected_node_id")
+    if current_selected not in explorer.nodes:
+        current_selected = None
+
+    last_cyto_nodes: list[str] = st.session_state.get("last_cyto_nodes", [])
+
+    col_graph, col_detail = st.columns([2.2, 1], gap="large")
+
+    with col_graph:
+        elements = build_cytoscape_elements(explorer, selected_id=current_selected)
+        stylesheet = build_cytoscape_stylesheet()
+        selection = cytoscape(
+            elements,
+            stylesheet,
+            layout={
+                "name": "breadthfirst",
+                "directed": True,
+                "fit": True,
+                "padding": 32,
+                "spacingFactor": 1.35,
+            },
+            selection_type="single",
+            user_zooming_enabled=True,
+            user_panning_enabled=True,
+            min_zoom=0.35,
+            max_zoom=2.5,
+            key="explorer_cytoscape",
+            height="620px",
+        )
+        st.caption("Arrastra el lienzo con el ratón para moverte y usa la rueda para hacer zoom.")
+
+        clicked_nodes = selection.get("nodes", []) if isinstance(selection, dict) else []
+        if clicked_nodes != last_cyto_nodes:
+            st.session_state["last_cyto_nodes"] = clicked_nodes
+            if clicked_nodes and clicked_nodes[0] != current_selected:
+                st.session_state["selected_node_id"] = clicked_nodes[0]
+                st.rerun()
+
+    with col_detail:
+        st.subheader("Detalle del artefacto")
+        picker_options = ["(Ninguno)"] + node_ids
+        picker_index = picker_options.index(current_selected) if current_selected else 0
+        picked = st.selectbox(
+            "Seleccionar nodo",
+            options=picker_options,
+            index=picker_index,
+        )
+        chosen_id = None if picked == "(Ninguno)" else picked
+        if chosen_id != current_selected:
+            st.session_state["selected_node_id"] = chosen_id
+            st.session_state["last_cyto_nodes"] = []
+            st.rerun()
+
+        if chosen_id is None:
+            st.info("Haz clic en un nodo del grafo o elígelo en el desplegable para ver su cadena.")
+            return
+
+        if st.button("Limpiar selección", use_container_width=True):
+            st.session_state["selected_node_id"] = None
+            st.session_state["last_cyto_nodes"] = []
+            st.rerun()
+
+        details = get_node_details(explorer, chosen_id)
+        if details is None:
+            return
+
+        node = details.node
+        st.markdown(f"### `{node.id}` — {node.title}")
+        st.markdown(f"**Tipo:** {KIND_LABELS[node.kind]}")
+        if node.description:
+            st.markdown(f"**Descripción:** {node.description}")
+        if node.source_file:
+            st.markdown(f"**Fichero de origen:** `{node.source_file}`")
+
+        st.divider()
+        st.markdown("**Cadena de trazabilidad resaltada**")
+        st.code(" -> ".join(details.chain_node_ids), language="text")
+
+        st.divider()
+        st.markdown(f"**Vecinos directos ({len(details.neighbors)})**")
+        if not details.neighbors:
+            st.caption("Este artefacto no tiene enlaces directos.")
+        for nb in details.neighbors:
+            badge = "Sugerido (pendiente)" if nb.suggested else "Confirmado"
+            conf_text = f" · confianza {nb.confidence:.0%}" if nb.confidence is not None else ""
+            st.markdown(
+                f"- **`{nb.node_id}`** ({nb.node_title}) — `{nb.relation}` "
+                f"[{nb.direction}, {badge}{conf_text}]"
+            )
+            if nb.rationale:
+                st.caption(nb.rationale)
+
+
+if __name__ == "__main__":
+    main()
