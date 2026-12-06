@@ -57,7 +57,14 @@ Se elige la opción "Gramática propia con Lark sobre un subconjunto", porque es
 
 **`verify`.** Sigue la forma del estándar: la prueba es un caso de verificación (`verification`) y los requisitos que verifica se declaran en su `objective` con `verify`. Un `verify` fuera de un caso de verificación es un error de sintaxis. El caso de verificación aporta el identificador de la prueba y los enlaces, no el objeto `TestCase`, que sale del escenario de Gherkin.
 
-**Validación contra el estándar.** Se comprobó cada construcción del subconjunto contra la gramática Xtext oficial del Pilot Implementation (`SysML.xtext`, 6 de diciembre de 2026): `part def`, `part`, `requirement`, `satisfy … by …` y `verification` con `objective` y `verify` son sintácticamente válidos, con `subject` opcional. Se comprobó la sintaxis, no la semántica: no se ha ejecutado ningún compilador de SysML v2 sobre los modelos del proyecto.
+**Validación contra el estándar.** El 6 de diciembre de 2026 se comprobó el subconjunto de dos formas:
+
+* Contra la gramática Xtext oficial del Pilot Implementation (`SysML.xtext`): `part def`, `part`, `requirement`, `satisfy … by …` y `verification` con `objective` y `verify` son válidos, con `subject` opcional.
+* Ejecutando el Pilot Implementation (kernel de Jupyter 0.63.1, versión 2026-09.1) sobre un modelo con todas las construcciones del subconjunto y sobre los dos modelos del caso de estudio (`data/sin-defectos/modelo.sysml` y `data/con-defectos/modelo.sysml`), que se leyeron sin errores de sintaxis ni de resolución de nombres. El mismo programa rechazó `verify` fuera de un caso de verificación, la forma antigua `verify … by …`, un nombre corto escrito como referencia (`<'REQ-001'>`) y un nombre sin declarar.
+
+**Limitación: palabras reservadas.** El parser no conoce las palabras reservadas de SysML v2, así que acepta nombres que el estándar rechaza. La ejecución del Pilot Implementation lo mostró con `frame`, que es una palabra reservada y no puede ser el nombre de una parte; por eso la parte `PART-Frame` del caso de estudio se llama `airframe`. Quien escriba un modelo debe evitar las palabras reservadas del lenguaje.
+
+**Referencias por nombre corto.** El Pilot Implementation acepta como referencia un nombre corto escrito como nombre sin restringir (`satisfy 'REQ-001' by battery;`). El subconjunto actual no lo admite, y se podría añadir si hiciera falta referenciar requisitos por su identificador.
 
 **Errores.** Todo fallo (de sintaxis o de significado, como un nombre sin declarar o un identificador con el prefijo equivocado) lanza `SysmlParseError` con el fichero, la línea y el motivo en español (RF-04). El parser se detiene en el primer error.
 
@@ -76,6 +83,7 @@ Se descarta la opción "Expresiones regulares", porque son frágiles ante cualqu
 * Bueno, porque el subconjunto está acotado y documentado, y cualquier ampliación es una decisión explícita.
 * Malo, porque un modelo que use construcciones fuera del subconjunto no se puede leer.
 * Malo, porque hay que mantener una gramática propia si el subconjunto crece.
+* Malo, porque el parser no conoce las palabras reservadas de SysML v2 y acepta nombres que el estándar rechaza.
 * Malo, porque un caso de verificación aparece dos veces, en el modelo con su nombre corto y en Gherkin con su escenario, y hay que mantener el mismo identificador en ambos.
 * Malo, porque el parser se detiene en el primer error y quien escribe el modelo los corrige de uno en uno.
 
