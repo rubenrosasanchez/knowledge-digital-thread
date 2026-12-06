@@ -1,0 +1,28 @@
+# Q6. Resumen de cobertura: número de requisitos, cuántos están satisfechos (por al menos una
+# parte) y cuántos verificados (por al menos una prueba), y sus porcentajes con un decimal.
+#
+# Sin parámetros. Devuelve una sola fila. Sin requisitos, los porcentajes quedan sin valor.
+
+PREFIX oslc_qm: <http://open-services.net/ns/qm#>
+PREFIX oslc_rm: <http://open-services.net/ns/rm#>
+
+SELECT ?requisitos ?satisfechos ?verificados ?porcentaje_satisfechos ?porcentaje_verificados
+WHERE {
+  {
+    SELECT (COUNT(DISTINCT ?r) AS ?requisitos) WHERE { ?r a oslc_rm:Requirement }
+  }
+  {
+    SELECT (COUNT(DISTINCT ?r) AS ?satisfechos) WHERE {
+      ?r a oslc_rm:Requirement ;
+         oslc_rm:satisfiedBy ?p .
+    }
+  }
+  {
+    SELECT (COUNT(DISTINCT ?r) AS ?verificados) WHERE {
+      ?r a oslc_rm:Requirement .
+      ?t oslc_qm:validatesRequirement ?r .
+    }
+  }
+  BIND(ROUND(1000 * ?satisfechos / ?requisitos) / 10 AS ?porcentaje_satisfechos)
+  BIND(ROUND(1000 * ?verificados / ?requisitos) / 10 AS ?porcentaje_verificados)
+}

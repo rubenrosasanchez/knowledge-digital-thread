@@ -1,0 +1,23 @@
+# Q1. Cadena completa de un requisito: partes que lo satisfacen y pruebas que lo validan.
+#
+# Parámetro: ?id, identificador del requisito (dcterms:identifier), p. ej. "REQ-001".
+# Cada fila trae ?parte o ?prueba, nunca las dos.
+
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oslc_qm: <http://open-services.net/ns/qm#>
+PREFIX oslc_rm: <http://open-services.net/ns/rm#>
+
+SELECT DISTINCT ?parte ?prueba WHERE {
+  ?requisito a oslc_rm:Requirement ;
+             dcterms:identifier ?id .
+  {
+    ?requisito oslc_rm:satisfiedBy ?p .
+    ?p dcterms:identifier ?parte .
+  }
+  UNION
+  {
+    ?t oslc_qm:validatesRequirement ?requisito ;
+       dcterms:identifier ?prueba .
+  }
+}
+ORDER BY ?parte ?prueba

@@ -1,0 +1,18 @@
+# Q4. Pruebas que verifican una parte a través de sus requisitos: las que validan algún
+# requisito que la parte satisface.
+#
+# Parámetro: ?id, identificador de la parte (dcterms:identifier), p. ej. "PART-FlightCtrl".
+
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX dt:      <https://w3id.org/kdt/def#>
+PREFIX oslc_qm: <http://open-services.net/ns/qm#>
+PREFIX oslc_rm: <http://open-services.net/ns/rm#>
+
+SELECT DISTINCT ?prueba WHERE {
+  ?p a dt:Part ;
+     dcterms:identifier ?id .
+  ?r oslc_rm:satisfiedBy ?p .
+  ?t oslc_qm:validatesRequirement ?r ;
+     dcterms:identifier ?prueba .
+}
+ORDER BY ?prueba
