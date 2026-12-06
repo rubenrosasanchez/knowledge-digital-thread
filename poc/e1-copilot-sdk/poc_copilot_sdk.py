@@ -10,11 +10,14 @@ import os
 
 PROMPT_ENLACES = """
 Eres un ingeniero de sistemas. Analiza estos artefactos del Digital Thread y sugiere
-enlaces de trazabilidad en formato Turtle (RDF):
+enlaces de trazabilidad usando únicamente las propiedades oslc_rm:satisfiedBy
+(de Requirement a Part) y oslc_qm:validatesRequirement (de TestCase a Requirement):
 - Requisito: <https://w3id.org/kdt/id/req/REQ-001> ("El dron debe mantener estabilidad con viento lateral de hasta 15 km/h")
 - Parte: <https://w3id.org/kdt/id/part/PART-IMU> ("Unidad de medición inercial de 6 ejes")
 - Prueba: <https://w3id.org/kdt/id/tc/TC-01> ("Ensayo en túnel de viento a 15 km/h")
-Devuelve únicamente las tripletas RDF propuestas.
+
+Devuelve únicamente un objeto JSON válido (sin bloques markdown) con este formato:
+{"enlaces": [{"subject": "...", "predicate": "...", "object": "..."}]}
 """
 
 FALLBACK_SUGGESTIONS_TTL = """@prefix dt: <https://w3id.org/kdt/def#> .
@@ -51,10 +54,15 @@ async def probar_copilot_sdk() -> dict:
         respuesta = await session.send_and_wait(PROMPT_ENLACES)
         await session.disconnect()
         contenido = getattr(getattr(respuesta, "data", respuesta), "content", str(respuesta))
+        texto_limpio = contenido.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        try:
+            sugerencias = json.loads(texto_limpio)
+        except json.JSONDecodeError:
+            sugerencias = contenido
         return {
             "estado": "sdk_ok",
             "auth_status": auth.to_dict() if hasattr(auth, "to_dict") else str(auth),
-            "respuesta_sdk": contenido,
+            "respuesta_sdk": sugerencias,
         }
     except Exception as exc:
         return {
