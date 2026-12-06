@@ -2,42 +2,64 @@
 
 ## Purpose
 
-Permite incorporar al hilo digital los requisitos exportados por herramientas de gestión de requisitos en formato ReqIF, conservando su identidad y sus relaciones.
+Permite incorporar al hilo digital los requisitos exportados por herramientas de gestión de requisitos en formato ReqIF 1.2, conservando su identidad y el lugar del fichero del que proceden.
 
 ## ADDED Requirements
 
 ### Requirement: Lectura de requisitos desde ReqIF
-El sistema SHALL leer un fichero ReqIF válido y producir un requisito por cada `SpecObject`, con su identificador, título y texto.
+El sistema SHALL leer un fichero ReqIF 1.2 válido y producir un requisito por cada `SPEC-OBJECT`, con el identificador (`ReqIF.ForeignID`), el título (`ReqIF.Name`) y el texto (`ReqIF.Text`) del fichero.
 
 #### Scenario: Fichero con varios requisitos
-- **GIVEN** un fichero ReqIF con tres `SpecObject` de tipo requisito
+- **GIVEN** un fichero ReqIF con tres `SPEC-OBJECT` de tipo requisito
 - **WHEN** se ingiere el fichero
-- **THEN** el sistema devuelve tres requisitos con el identificador, el título y el texto de cada `SpecObject`
+- **THEN** el sistema devuelve tres requisitos con el identificador, el título y el texto de cada `SPEC-OBJECT`
+
+#### Scenario: Caso de estudio
+- **WHEN** se ingiere el fichero `requisitos.reqif` de cualquiera de las dos versiones del caso de estudio
+- **THEN** el sistema devuelve sus 10 requisitos, con los mismos identificadores que `data/ground-truth.csv`
+
+#### Scenario: Requisito sin texto
+- **GIVEN** un `SPEC-OBJECT` sin valor para `ReqIF.Text`
+- **WHEN** se ingiere el fichero
+- **THEN** el requisito se devuelve con el texto vacío
 
 ### Requirement: Identificadores estables
-El sistema SHALL asignar a cada requisito un identificador derivado de su identificador en el fichero ReqIF, de modo que ingerir dos veces el mismo fichero produzca los mismos identificadores.
+El sistema SHALL tomar el identificador de cada requisito del atributo `ReqIF.ForeignID`, y no del `IDENTIFIER` del `SPEC-OBJECT`, de modo que ingerir dos veces el mismo fichero produzca los mismos identificadores.
 
 #### Scenario: Reingesta del mismo fichero
 - **WHEN** se ingiere dos veces el mismo fichero ReqIF
 - **THEN** los identificadores de los requisitos obtenidos son idénticos en ambas ingestas
 
-### Requirement: Conservación de relaciones entre requisitos
-El sistema SHALL conservar cada `SpecRelation` del fichero como un enlace entre los dos requisitos que relaciona.
-
-#### Scenario: Requisito derivado de otro
-- **GIVEN** un fichero ReqIF con una `SpecRelation` del requisito R2 al requisito R1
+#### Scenario: IDENTIFIER generado por la herramienta
+- **GIVEN** un `SPEC-OBJECT` con un UUID como `IDENTIFIER` y `REQ-005` como `ReqIF.ForeignID`
 - **WHEN** se ingiere el fichero
-- **THEN** el resultado incluye un enlace de R2 a R1
+- **THEN** el requisito obtenido tiene el identificador `REQ-005`
 
-### Requirement: Errores de formato localizados
-El sistema MUST notificar cada elemento mal formado indicando el fichero y el identificador afectados, y SHALL seguir procesando el resto de requisitos válidos.
+### Requirement: Procedencia de cada requisito
+El sistema SHALL registrar en cada requisito el fichero y la línea del `SPEC-OBJECT` del que procede.
 
-#### Scenario: Un requisito sin identificador
-- **GIVEN** un fichero ReqIF con dos requisitos válidos y uno sin identificador
-- **WHEN** se ingiere el fichero
-- **THEN** el sistema devuelve los dos requisitos válidos
-- **AND** notifica un error que indica el fichero y la posición del elemento sin identificador
+#### Scenario: Línea del SPEC-OBJECT
+- **WHEN** se ingiere un fichero ReqIF
+- **THEN** cada requisito indica el fichero y la línea en la que empieza su `SPEC-OBJECT`
+
+### Requirement: Errores de lectura localizados
+El sistema MUST rechazar un fichero que no pueda interpretar con un error que indique el fichero, la línea y el motivo, sin devolver requisitos.
 
 #### Scenario: Fichero que no es XML
 - **WHEN** se ingiere un fichero que no es XML bien formado
-- **THEN** el sistema MUST rechazarlo con un error que indica el fichero, sin devolver requisitos
+- **THEN** el sistema MUST rechazarlo con un error que indica el fichero, la línea y el motivo
+
+#### Scenario: Documento que no cumple el esquema de ReqIF 1.2
+- **GIVEN** un fichero cuya raíz no es `REQ-IF` del espacio de nombres de ReqIF o que incumple su esquema (por ejemplo, un `SPEC-OBJECT` sin `IDENTIFIER`)
+- **WHEN** se ingiere el fichero
+- **THEN** el sistema MUST rechazarlo con un error que indica el fichero, la línea del elemento que incumple el esquema y el motivo
+
+#### Scenario: Un requisito sin identificador
+- **GIVEN** un fichero ReqIF con un `SPEC-OBJECT` sin valor para `ReqIF.ForeignID`
+- **WHEN** se ingiere el fichero
+- **THEN** el sistema MUST rechazarlo con un error que indica el fichero, la línea de ese `SPEC-OBJECT` y el atributo que falta
+
+#### Scenario: Identificador fuera de la convención o repetido
+- **GIVEN** un fichero ReqIF con un `ReqIF.ForeignID` que no empieza por `REQ-` o que ya tiene otro `SPEC-OBJECT`
+- **WHEN** se ingiere el fichero
+- **THEN** el sistema MUST rechazarlo con un error que indica el fichero, la línea del `SPEC-OBJECT` y el motivo (la convención incumplida o la línea donde se declaró antes)
