@@ -6,6 +6,7 @@ import json
 import logging
 
 import pytest
+from jsonschema import Draft202012Validator
 
 from dt.linking import (
     SUGGESTION_RESPONSE_SCHEMA,
@@ -20,8 +21,21 @@ from dt.linking import (
 from dt.model import Link, LinkKind, Part, Requirement, TestCase
 
 
+def item(**cambios: object) -> dict[str, object]:
+    """Una sugerencia válida de la que cada prueba cambia lo que necesita."""
+    base: dict[str, object] = {
+        "source": "REQ-009",
+        "relation": "satisfiedBy",
+        "target": "PART-Rotor",
+        "confidence": 0.8,
+        "rationale": "Los rotores estabilizan el dron.",
+    }
+    return base | cambios
+
+
 @pytest.mark.req("RF-12", "RNF-06")
-def test_esquema_json_define_campos_obligatorios() -> None:
+def test_esquema_json_es_valido_y_define_campos_obligatorios() -> None:
+    Draft202012Validator.check_schema(SUGGESTION_RESPONSE_SCHEMA)
     assert SUGGESTION_RESPONSE_SCHEMA["type"] == "object"
     assert SUGGESTION_RESPONSE_SCHEMA["required"] == ["suggestions"]
     assert SUGGESTION_RESPONSE_SCHEMA["additionalProperties"] is False
@@ -34,10 +48,8 @@ def test_esquema_json_define_campos_obligatorios() -> None:
         "confidence",
         "rationale",
     }
-    assert item_schema["properties"]["relation"]["enum"] == [
-        "satisfiedBy",
-        "validatesRequirement",
-    ]
+    # El enum sale de LinkKind: si se añade una relación, el esquema la admite sola.
+    assert item_schema["properties"]["relation"]["enum"] == [k.local_name for k in LinkKind]
 
 
 @pytest.mark.req("RF-12", "RNF-06")
@@ -105,83 +117,51 @@ def test_doble_devuelve_sugerencias_validas_requisito_parte_y_requisito_prueba()
     assert suggested_triples.isdisjoint(explicit_triples)
 
 
+ESQUEMA = "no cumple el esquema"
+
+# (respuesta, fragmento del motivo que se registra)
+MALFORMADAS = {
+    "JSON roto": ("{json roto", "JSON inválido"),
+    "no es un objeto": ('["no", "es", "objeto"]', ESQUEMA),
+    "campo raíz de más": ('{"suggestions": [], "extra": 1}', ESQUEMA),
+    "suggestions no es una lista": ('{"suggestions": "no-es-lista"}', ESQUEMA),
+    "falta suggestions": ("{}", ESQUEMA),
+    "faltan campos": (json.dumps({"suggestions": [{"source": "REQ-009"}]}), "suggestions/0"),
+    "campo de más en la sugerencia": (
+        json.dumps({"suggestions": [item(extra=1)]}),
+        "suggestions/0",
+    ),
+    "relación inventada": (
+        json.dumps({"suggestions": [item(relation="relacionInventada")]}),
+        "suggestions/0/relation",
+    ),
+    "confianza mayor que 1": (
+        json.dumps({"suggestions": [item(confidence=1.5)]}),
+        "suggestions/0/confidence",
+    ),
+    "confianza negativa": (
+        json.dumps({"suggestions": [item(confidence=-0.2)]}),
+        "suggestions/0/confidence",
+    ),
+    "confianza booleana": (
+        json.dumps({"suggestions": [item(confidence=True)]}),
+        "suggestions/0/confidence",
+    ),
+    "confianza NaN": (
+        json.dumps({"suggestions": [item(confidence=0.5)]}).replace("0.5", "NaN"),
+        "suggestions/0/confidence",
+    ),
+    "justificación en blanco": (
+        json.dumps({"suggestions": [item(rationale="   ")]}),
+        "suggestions/0/rationale",
+    ),
+    "origen vacío": (json.dumps({"suggestions": [item(source="")]}), "suggestions/0/source"),
+}
+
+
 @pytest.mark.req("RF-13", "RNF-06")
 @pytest.mark.parametrize(
-    ("malformed_response", "expected_fragment"),
-    [
-        ("{json roto", "JSON inválido"),
-        ('["no", "es", "objeto"]', "objeto JSON"),
-        ('{"suggestions": [], "extra": 1}', "campos raíz no permitidos"),
-        ('{"suggestions": "no-es-lista"}', "debe ser una lista"),
-        (
-            '{"suggestions": [{"source": "REQ-009", "relation": "satisfiedBy"}]}',
-            "faltan campos obligatorios",
-        ),
-        (
-            json.dumps(
-                {
-                    "suggestions": [
-                        {
-                            "source": "REQ-009",
-                            "relation": "relacionInventada",
-                            "target": "PART-Rotor",
-                            "confidence": 0.5,
-                            "rationale": "Motivo",
-                        }
-                    ]
-                }
-            ),
-            "relación no válida",
-        ),
-        (
-            json.dumps(
-                {
-                    "suggestions": [
-                        {
-                            "source": "REQ-009",
-                            "relation": "satisfiedBy",
-                            "target": "PART-Rotor",
-                            "confidence": 1.5,
-                            "rationale": "Confianza fuera de rango",
-                        }
-                    ]
-                }
-            ),
-            "confianza fuera de [0, 1]",
-        ),
-        (
-            json.dumps(
-                {
-                    "suggestions": [
-                        {
-                            "source": "PART-Rotor",
-                            "relation": "satisfiedBy",
-                            "target": "REQ-009",
-                            "confidence": 0.8,
-                            "rationale": "Dirección invertida",
-                        }
-                    ]
-                }
-            ),
-            "origen de satisfiedBy",
-        ),
-        (
-            json.dumps(
-                {
-                    "suggestions": [
-                        {
-                            "source": "REQ-009",
-                            "relation": "satisfiedBy",
-                            "target": "PART-Rotor",
-                            "confidence": 0.8,
-                            "rationale": "   ",
-                        }
-                    ]
-                }
-            ),
-            "cadenas no vacías",
-        ),
-    ],
+    ("malformed_response", "expected_fragment"), MALFORMADAS.values(), ids=MALFORMADAS.keys()
 )
 def test_respuestas_mal_formadas_se_descartan_y_registran(
     caplog: pytest.LogCaptureFixture,
@@ -194,7 +174,35 @@ def test_respuestas_mal_formadas_se_descartan_y_registran(
     result = suggester.suggest([])
 
     assert result == []
-    assert any(expected_fragment in record.getMessage() for record in caplog.records)
+    assert len(caplog.records) == 1
+    assert expected_fragment in caplog.records[0].getMessage()
+
+
+@pytest.mark.req("RF-13", "RNF-06")
+def test_una_sugerencia_mala_descarta_toda_la_respuesta(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.WARNING)
+    buena = item(target="PART-Camera", confidence=0.78)
+    mala = item(target="PART-Camera", confidence=-0.2)
+
+    assert parse_suggestions_response({"suggestions": [mala, buena]}) == []
+    assert parse_suggestions_response({"suggestions": [buena, mala]}) == []
+    assert len(caplog.records) == 2
+    assert all(ESQUEMA in r.getMessage() for r in caplog.records)
+
+    # Sin la mala, la misma sugerencia buena sí entra.
+    aceptadas = parse_suggestions_response({"suggestions": [buena]})
+    assert [(s.target, s.confidence) for s in aceptadas] == [("PART-Camera", 0.78)]
+
+
+@pytest.mark.req("RF-13", "RNF-06")
+def test_una_respuesta_valida_sin_sugerencias_no_registra_nada(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.WARNING)
+    assert parse_suggestions_response({"suggestions": []}) == []
+    assert caplog.records == []
 
 
 @pytest.mark.req("RF-12", "RF-13", "RNF-06")
@@ -212,13 +220,12 @@ def test_descarta_sugerencia_sobre_par_ya_enlazado_explicitamente(
     response = json.dumps(
         {
             "suggestions": [
-                {
-                    "source": "REQ-001",
-                    "relation": "satisfiedBy",
-                    "target": "PART-Battery",
-                    "confidence": 0.95,
-                    "rationale": "Ya estaba enlazado explícitamente.",
-                }
+                item(
+                    source="REQ-001",
+                    target="PART-Battery",
+                    confidence=0.95,
+                    rationale="Ya estaba enlazado explícitamente.",
+                )
             ]
         }
     )
@@ -228,36 +235,55 @@ def test_descarta_sugerencia_sobre_par_ya_enlazado_explicitamente(
     assert any("candidato permitido" in record.getMessage() for record in caplog.records)
 
 
-@pytest.mark.req("RF-13", "RNF-06")
-def test_parse_acepta_entrada_parcialmente_valida_descartando_solo_malas(
+@pytest.mark.req("RF-12", "RF-13", "RNF-06")
+def test_una_regla_de_negocio_incumplida_descarta_solo_esa_sugerencia(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     caplog.set_level(logging.WARNING)
-    payload = {
+    candidatas = build_candidate_pairs(
+        [Requirement(id="REQ-009", title="Viento")],
+        [Part(id="PART-Rotor", title="Rotores"), Part(id="PART-Camera", title="Cámara")],
+        [],
+    )
+    respuesta = {
         "suggestions": [
-            {
-                "source": "REQ-002",
-                "relation": "satisfiedBy",
-                "target": "PART-Camera",
-                "confidence": -0.2,
-                "rationale": "Inválida por confianza negativa",
-            },
-            {
-                "source": "REQ-002",
-                "relation": "satisfiedBy",
-                "target": "PART-Camera",
-                "confidence": 0.78,
-                "rationale": "La cámara térmica cubre la detección nocturna.",
-            },
+            item(target="PART-Rotor"),
+            item(target="PART-Rotor", confidence=0.5),  # repetida
+            item(target="PART-Ala"),  # no es candidata
+            item(source="PART-Rotor", target="REQ-009"),  # dirección invertida
+            item(target="PART-Camera", confidence=0.4),
         ]
     }
 
-    suggestions = parse_suggestions_response(payload)
+    aceptadas = parse_suggestions_response(respuesta, allowed_pairs=candidatas)
 
-    assert len(suggestions) == 1
-    assert suggestions[0].target == "PART-Camera"
-    assert suggestions[0].confidence == pytest.approx(0.78)
-    assert len(caplog.records) == 1
+    assert [(s.target, s.confidence) for s in aceptadas] == [
+        ("PART-Rotor", 0.8),
+        ("PART-Camera", 0.4),
+    ]
+    mensajes = [r.getMessage() for r in caplog.records]
+    assert len(mensajes) == 3
+    assert any("#1" in m and "repite" in m for m in mensajes)
+    assert any("#2" in m and "candidato permitido" in m for m in mensajes)
+    assert any("#3" in m and "origen de satisfiedBy" in m for m in mensajes)
+
+
+@pytest.mark.req("RNF-06")
+def test_el_doble_sin_respuestas_falla_con_un_mensaje_claro() -> None:
+    with pytest.raises(ValueError, match="al menos una respuesta"):
+        RecordedLinkSuggester([])
+
+
+@pytest.mark.req("RNF-06")
+def test_el_doble_consume_las_respuestas_en_orden_y_repite_la_ultima() -> None:
+    primera = {"suggestions": [item(target="PART-Rotor")]}
+    segunda = {"suggestions": [item(target="PART-Camera")]}
+    doble = RecordedLinkSuggester([primera, segunda], enforce_candidates=False)
+
+    objetivos = [[s.target for s in doble.suggest([])] for _ in range(3)]
+
+    assert objetivos == [["PART-Rotor"], ["PART-Camera"], ["PART-Camera"]]
+    assert len(doble.calls) == 3
 
 
 @pytest.mark.req("RNF-06")
