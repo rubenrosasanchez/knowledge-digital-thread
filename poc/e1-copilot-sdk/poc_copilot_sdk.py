@@ -5,6 +5,7 @@ con fallback a sugerencias precalculadas en formato Turtle (data/suggestions.ttl
 """
 
 import asyncio
+import contextlib
 import json
 import os
 
@@ -12,7 +13,8 @@ PROMPT_ENLACES = """
 Eres un ingeniero de sistemas. Analiza estos artefactos del Digital Thread y sugiere
 enlaces de trazabilidad usando únicamente las propiedades oslc_rm:satisfiedBy
 (de Requirement a Part) y oslc_qm:validatesRequirement (de TestCase a Requirement):
-- Requisito: <https://w3id.org/kdt/id/req/REQ-001> ("El dron debe mantener estabilidad con viento lateral de hasta 15 km/h")
+- Requisito: <https://w3id.org/kdt/id/req/REQ-001>
+  ("El dron debe mantener estabilidad con viento lateral de hasta 15 km/h")
 - Parte: <https://w3id.org/kdt/id/part/PART-IMU> ("Unidad de medición inercial de 6 ejes")
 - Prueba: <https://w3id.org/kdt/id/tc/TC-01> ("Ensayo en túnel de viento a 15 km/h")
 
@@ -54,7 +56,13 @@ async def probar_copilot_sdk() -> dict:
         respuesta = await session.send_and_wait(PROMPT_ENLACES)
         await session.disconnect()
         contenido = getattr(getattr(respuesta, "data", respuesta), "content", str(respuesta))
-        texto_limpio = contenido.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        texto_limpio = (
+            contenido.strip()
+            .removeprefix("```json")
+            .removeprefix("```")
+            .removesuffix("```")
+            .strip()
+        )
         try:
             sugerencias = json.loads(texto_limpio)
         except json.JSONDecodeError:
@@ -71,10 +79,8 @@ async def probar_copilot_sdk() -> dict:
             "fallback_suggestions_ttl": FALLBACK_SUGGESTIONS_TTL,
         }
     finally:
-        try:
+        with contextlib.suppress(Exception):
             await client.stop()
-        except Exception:
-            pass
 
 
 if __name__ == "__main__":
