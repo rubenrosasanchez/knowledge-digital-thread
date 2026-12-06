@@ -188,7 +188,7 @@ Cada sección sigue la misma estructura: **responsabilidad**, **alcance** (lo qu
 | Requisito satisfecho por parte | `oslc_rm:satisfiedBy` |
 | Caso de prueba que valida un requisito | `oslc_qm:validatesRequirement` |
 | Identificador, título, descripción | `dcterms:identifier`, `dcterms:title`, `dcterms:description` |
-| Enlace sugerido por IA | `dt:SuggestedLink` con `dt:subject`, `dt:predicate`, `dt:object`, `dt:confidence`, `dt:rationale`, `dt:status` |
+| Enlace sugerido por IA | `dt:SuggestedLink` (subclase de `rdf:Statement`) con `rdf:subject`, `rdf:predicate`, `rdf:object`, `dt:confidence`, `dt:rationale`, `dt:status` |
 | Fichero de origen | `dt:sourceFile` |
 
 **Tecnologías**
@@ -199,7 +199,7 @@ Cada sección sigue la misma estructura: **responsabilidad**, **alcance** (lo qu
 | Vocabularios | **OSLC Core, RM, QM y AM** + **Dublin Core** | OSLC ya define las relaciones de trazabilidad del ciclo de vida. Reutilizarlas hace el grafo compatible con herramientas OSLC reales y evita inventar semántica | Ontología propia completa: no interoperable. Ontologías MBSE académicas: más complejas de lo necesario para el MVP |
 | Ontología | **OWL 2 en Turtle** (`ontology/dt.ttl`) | Es estándar, se versiona como texto y es legible en revisiones de código | RDFS: menos expresivo. JSON-LD: menos legible para editar a mano |
 | Librería | **`rdflib`** | Es la librería RDF de referencia en Python: parsea, serializa, ejecuta SPARQL en memoria y es la base de pySHACL | `pyoxigraph`: más rápida, pero con menos ecosistema |
-| URIs | `https://w3id.org/kdt/id/{tipo}/{ID}` (provisional) | Los identificadores son estables entre ingestas y no dependen del fichero | Nodos en blanco: no se pueden referenciar ni enlazar |
+| URIs | `https://w3id.org/kdt/id/{tipo}/{ID}`, con `{tipo}` igual a `req`, `part` o `tc` (`src/dt/model.py`) | Los identificadores son estables entre ingestas y no dependen del fichero | Nodos en blanco: no se pueden referenciar ni enlazar |
 
 ### 4.4 Enlazado de artefactos
 
