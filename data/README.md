@@ -25,7 +25,7 @@ data/
 
 - **Identificadores:** `REQ-001`, `PART-Battery` y `TC-07`.
 - **ReqIF:** un objeto por requisito, con tres atributos de texto: `ReqIF.ForeignID` (el identificador), `ReqIF.Name` (el título) y `ReqIF.Text` (la descripción). Los requisitos están redactados con patrones EARS.
-- **SysML v2:** partes con su identificador en el nombre corto (`part <'PART-Battery'> battery;`), requisitos por referencia (`requirement <'REQ-001'> autonomia;`, su texto está en el ReqIF) y relaciones `satisfy <requisito> by <parte>;`. El subconjunto está pendiente de confirmar con quien haga D3, y no se ha probado con ningún analizador de SysML v2.
+- **SysML v2:** partes con su identificador en el nombre corto (`part <'PART-Battery'> battery;`), requisitos por referencia (`requirement <'REQ-001'> autonomia;`, su texto está en el ReqIF) y relaciones `satisfy autonomia by battery;`, que se escriben con los nombres declarados en el fichero. El subconjunto está definido en el ADR-003 y los dos modelos se validaron con el Pilot Implementation de SysML v2. Hay que evitar sus palabras reservadas: `frame` no se puede usar como nombre, y por eso la parte `PART-Frame` se llama `airframe`.
 - **Gherkin:** en español. Cada escenario empieza por su identificador (`Escenario: TC-07 ...`) y lleva la etiqueta `@REQ-xxx` del requisito que verifica.
 
 ## Los enlaces

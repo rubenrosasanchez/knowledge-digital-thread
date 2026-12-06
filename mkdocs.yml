@@ -61,6 +61,7 @@ nav:
   - Decisiones (ADR):
     - ADR-001 RDF frente a property graph: adr/adr-001-rdf.md
     - ADR-002 Fuseki como triplestore: adr/adr-002-fuseki.md
+    - ADR-003 Subconjunto de SysML v2 con Lark: adr/adr-003-sysml-lark.md
     - ADR-004 Enlazado híbrido: adr/adr-004-enlazado-hibrido.md
     - ADR-005 Monolenguaje en Python: adr/adr-005-monolenguaje-python.md
   - Trazabilidad:

@@ -1,0 +1,43 @@
+// Subconjunto de SysML v2 textual que ingiere la herramienta (ADR-003).
+// Cada construcción es una forma válida de SysML v2 (SysML.xtext del Pilot Implementation).
+//
+//   package       agrupa elementos y puede anidarse.
+//   part def      define un tipo de parte; solo es trazable si lleva nombre corto.
+//   part          declara una parte; el nombre corto <'PART-xxx'> es su identificador.
+//   requirement   declara un requisito por su nombre corto <'REQ-xxx'>; su texto vive en ReqIF.
+//   satisfy r by p   la parte p satisface el requisito r.
+//   verification  declara un caso de prueba con su nombre corto <'TC-xxx'>; cada `verify r`
+//                 de su objetivo indica un requisito que el caso verifica.
+//
+// Las referencias de `satisfy` y `verify` son siempre nombres declarados en el fichero.
+//
+// Fuera del subconjunto: cuerpos de parte, tipado (:), `subject`, atributos, puertos, acciones,
+// estados, conectores, restricciones, nombres cualificados y nombres entre comillas simples.
+
+start: member*
+
+?member: package
+       | part_def
+       | part
+       | requirement
+       | satisfy
+       | verification
+
+package: "package" NAME "{" member* "}"
+part_def: "part" "def" SHORT_NAME? NAME ";"
+part: "part" SHORT_NAME? NAME ";"
+requirement: "requirement" SHORT_NAME? NAME ";"
+satisfy: "satisfy" NAME "by" NAME ";"
+verification: "verification" SHORT_NAME? NAME "{" objective? "}"
+objective: "objective" "{" verify* "}"
+verify: "verify" NAME ";"
+
+SHORT_NAME: /<'[^'\n]*'>/
+NAME: /[A-Za-z_][A-Za-z0-9_]*/
+
+COMMENT: /\/\/[^\n]*/
+       | /\/\*(.|\n)*?\*\//
+
+%import common.WS
+%ignore WS
+%ignore COMMENT
