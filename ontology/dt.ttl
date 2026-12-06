@@ -1,0 +1,101 @@
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix oslc_am: <http://open-services.net/ns/am#> .
+@prefix oslc_qm: <http://open-services.net/ns/qm#> .
+@prefix oslc_rm: <http://open-services.net/ns/rm#> .
+@prefix dt:      <https://w3id.org/kdt/def#> .
+
+# Ontología del Digital Thread (dt).
+#
+# Reutiliza OSLC (RM, QM y AM) y Dublin Core para casi todo. Añade como máximo seis
+# términos propios, para lo que OSLC no cubre:
+#   dt:Part, dt:SuggestedLink, dt:confidence, dt:rationale, dt:status y dt:sourceFile.
+# Los tres elementos de un enlace sugerido (sujeto, relación y objeto) usan el
+# vocabulario estándar de RDF (rdf:subject, rdf:predicate y rdf:object).
+#
+# Los espacios de nombres de dt: son provisionales hasta que se fije la convención de URIs (D1).
+
+<https://w3id.org/kdt/def>
+    a owl:Ontology ;
+    dcterms:title "Ontología del Digital Thread"@es ;
+    dcterms:description "Vocabulario para representar requisitos, partes del modelo lógico y casos de prueba, y los enlaces de trazabilidad entre ellos."@es ;
+    owl:versionInfo "0.1" .
+
+# --- Tipos de artefacto -------------------------------------------------------------
+
+# Requisito y caso de prueba vienen de OSLC; se declaran aquí para que la ontología
+# describa los tres tipos de artefacto sin definir nada nuevo sobre ellos.
+oslc_rm:Requirement
+    a owl:Class ;
+    rdfs:label "Requisito"@es ;
+    rdfs:isDefinedBy <http://open-services.net/ns/rm#> .
+
+oslc_qm:TestCase
+    a owl:Class ;
+    rdfs:label "Caso de prueba"@es ;
+    rdfs:isDefinedBy <http://open-services.net/ns/qm#> .
+
+oslc_am:Resource
+    a owl:Class ;
+    rdfs:label "Recurso de arquitectura"@es ;
+    rdfs:isDefinedBy <http://open-services.net/ns/am#> .
+
+dt:Part
+    a owl:Class ;
+    rdfs:subClassOf oslc_am:Resource ;
+    rdfs:label "Parte del modelo lógico"@es ;
+    rdfs:comment "Parte o componente declarado en el modelo SysML v2."@es .
+
+# --- Relaciones de trazabilidad (OSLC) -------------------------------------------------
+
+oslc_rm:satisfiedBy
+    a owl:ObjectProperty ;
+    rdfs:label "satisfecho por"@es ;
+    rdfs:comment "Un requisito es satisfecho por una parte del modelo lógico."@es ;
+    rdfs:isDefinedBy <http://open-services.net/ns/rm#> .
+
+oslc_qm:validatesRequirement
+    a owl:ObjectProperty ;
+    rdfs:label "valida el requisito"@es ;
+    rdfs:comment "Un caso de prueba valida un requisito. Va de la prueba al requisito."@es ;
+    rdfs:isDefinedBy <http://open-services.net/ns/qm#> .
+
+# --- Enlace sugerido por IA ----------------------------------------------------------
+
+dt:SuggestedLink
+    a owl:Class ;
+    rdfs:subClassOf rdf:Statement ;
+    rdfs:label "Enlace sugerido"@es ;
+    rdfs:comment "Enlace propuesto por la IA que una persona aún tiene que aceptar o rechazar. Su sujeto, relación y objeto se expresan con rdf:subject, rdf:predicate y rdf:object."@es .
+
+dt:confidence
+    a owl:DatatypeProperty ;
+    rdfs:domain dt:SuggestedLink ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "confianza"@es ;
+    rdfs:comment "Confianza del modelo en la sugerencia, entre 0 y 1."@es .
+
+dt:rationale
+    a owl:DatatypeProperty ;
+    rdfs:domain dt:SuggestedLink ;
+    rdfs:range xsd:string ;
+    rdfs:label "justificación"@es ;
+    rdfs:comment "Motivo de la sugerencia, en texto breve."@es .
+
+dt:status
+    a owl:DatatypeProperty ;
+    rdfs:domain dt:SuggestedLink ;
+    rdfs:range xsd:string ;
+    rdfs:label "estado"@es ;
+    rdfs:comment "Uno de pending, accepted o rejected."@es .
+
+# --- Procedencia ---------------------------------------------------------------------
+
+dt:sourceFile
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "fichero de origen"@es ;
+    rdfs:comment "Fichero fuente del que procede el artefacto."@es .

@@ -1,0 +1,43 @@
+# Spec Delta
+
+## Purpose
+
+Permite incorporar al hilo digital los requisitos exportados por herramientas de gestión de requisitos en formato ReqIF, conservando su identidad y sus relaciones.
+
+## ADDED Requirements
+
+### Requirement: Lectura de requisitos desde ReqIF
+El sistema SHALL leer un fichero ReqIF válido y producir un requisito por cada `SpecObject`, con su identificador, título y texto.
+
+#### Scenario: Fichero con varios requisitos
+- **GIVEN** un fichero ReqIF con tres `SpecObject` de tipo requisito
+- **WHEN** se ingiere el fichero
+- **THEN** el sistema devuelve tres requisitos con el identificador, el título y el texto de cada `SpecObject`
+
+### Requirement: Identificadores estables
+El sistema SHALL asignar a cada requisito un identificador derivado de su identificador en el fichero ReqIF, de modo que ingerir dos veces el mismo fichero produzca los mismos identificadores.
+
+#### Scenario: Reingesta del mismo fichero
+- **WHEN** se ingiere dos veces el mismo fichero ReqIF
+- **THEN** los identificadores de los requisitos obtenidos son idénticos en ambas ingestas
+
+### Requirement: Conservación de relaciones entre requisitos
+El sistema SHALL conservar cada `SpecRelation` del fichero como un enlace entre los dos requisitos que relaciona.
+
+#### Scenario: Requisito derivado de otro
+- **GIVEN** un fichero ReqIF con una `SpecRelation` del requisito R2 al requisito R1
+- **WHEN** se ingiere el fichero
+- **THEN** el resultado incluye un enlace de R2 a R1
+
+### Requirement: Errores de formato localizados
+El sistema MUST notificar cada elemento mal formado indicando el fichero y el identificador afectados, y SHALL seguir procesando el resto de requisitos válidos.
+
+#### Scenario: Un requisito sin identificador
+- **GIVEN** un fichero ReqIF con dos requisitos válidos y uno sin identificador
+- **WHEN** se ingiere el fichero
+- **THEN** el sistema devuelve los dos requisitos válidos
+- **AND** notifica un error que indica el fichero y la posición del elemento sin identificador
+
+#### Scenario: Fichero que no es XML
+- **WHEN** se ingiere un fichero que no es XML bien formado
+- **THEN** el sistema MUST rechazarlo con un error que indica el fichero, sin devolver requisitos

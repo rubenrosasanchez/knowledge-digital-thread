@@ -1,0 +1,12 @@
+# Crea los grafos con nombre de la plataforma. Es idempotente: INSERT DATA
+# sobre tripletas ya existentes no cambia el dataset.
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+INSERT DATA {
+  GRAPH <urn:dt:graph:main> {
+    <urn:dt:graph:main> rdfs:label "Grafo principal de trazabilidad" .
+  }
+  GRAPH <urn:dt:graph:suggestions> {
+    <urn:dt:graph:suggestions> rdfs:label "Sugerencias de enlaces pendientes de revisión" .
+  }
+}

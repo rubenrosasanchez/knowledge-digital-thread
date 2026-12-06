@@ -1,0 +1,25 @@
+# Digital Thread
+
+Construcción de un Digital Thread para la Ingeniería de Sistemas basado en tecnologías de grafos: requisitos en ReqIF, un modelo lógico en SysML v2 y casos de prueba en Gherkin, unidos en un grafo RDF que se valida con SHACL y se consulta con SPARQL.
+
+## Documentación
+
+| Documento | Contenido |
+| :--- | :--- |
+| [Planteamiento](00-planteamiento.md) | Problema, hipótesis, objetivos, estado de la cuestión y validación |
+| [Arquitectura](01-arquitectura.md) | Componentes, decisiones y alternativas descartadas |
+| [Plan de trabajo](02-plan-de-trabajo.md) | Tareas por flujo, dependencias y sprints |
+| [Requisitos](03-requisitos.md) | Requisitos funcionales y no funcionales en patrones EARS |
+| [Estimación COSYSMO](04-estimacion-cosysmo.md) | Esfuerzo estimado de ingeniería de sistemas |
+| [Matriz de trazabilidad](trazabilidad/matriz.md) | Relación entre OE, requisitos, módulos, ADR, estándares y pruebas (generada) |
+| [Matriz de verificación](trazabilidad/vcrm.md) | Método y estado de verificación de cada requisito (generada) |
+
+## Generar la documentación
+
+```bash
+uv sync --group docs
+uv run pytest --junitxml=junit.xml   # opcional: estado real de las pruebas en la VCRM
+uv run mkdocs build                  # o mkdocs serve para verla en local
+```
+
+Las matrices también se generan por separado con `uv run python -m dt.docgen`.

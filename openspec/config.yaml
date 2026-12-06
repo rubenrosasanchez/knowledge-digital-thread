@@ -1,0 +1,46 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: Digital Thread para la Ingeniería de Sistemas basado en grafos de
+  conocimiento (ver docs/00-planteamiento.md). Integra requisitos (ReqIF),
+  modelos lógicos (subconjunto de SysML v2) y casos de prueba (Gherkin) en un
+  grafo RDF almacenado en Apache Jena Fuseki (TDB2), validado con SHACL y
+  consultado con SPARQL.
+  Stack: Python 3.12 (paquete dt en src/dt, gestionado con uv), Ruff, pytest,
+  rdflib, Typer para la CLI, Streamlit para la interfaz y Docker Compose.
+  Grafos con nombre: <urn:dt:graph:main> (trazabilidad consolidada) y
+  <urn:dt:graph:suggestions> (enlaces propuestos por IA pendientes de revisión).
+  Cada propuesta referencia la issue de GitHub que implementa (p. ej. D2 #24).
+
+rules:
+  proposal:
+    - Indicar la issue de GitHub (código del plan y número) y los objetivos específicos (OE) afectados
+    - Declarar explícitamente qué queda fuera de alcance
+  tasks:
+    - Cada tarea debe poder completarse en una sesión y verificarse con un test o un comando
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
