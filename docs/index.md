@@ -11,6 +11,10 @@ Construcción de un Digital Thread para la Ingeniería de Sistemas basado en tec
 | [Plan de trabajo](02-plan-de-trabajo.md) | Tareas por flujo, dependencias y sprints |
 | [Requisitos](03-requisitos.md) | Requisitos funcionales y no funcionales en patrones EARS |
 | [Estimación COSYSMO](04-estimacion-cosysmo.md) | Esfuerzo estimado de ingeniería de sistemas |
+| [ADR-001: RDF frente a property graph](adr/adr-001-rdf.md) | Decisión del modelo de datos del grafo |
+| [ADR-002: Fuseki como triplestore](adr/adr-002-fuseki.md) | Elección del almacén RDF frente a GraphDB y Oxigraph |
+| [ADR-004: Enlazado híbrido](adr/adr-004-enlazado-hibrido.md) | Enlaces explícitos y sugerencias de IA en un grafo separado |
+| [ADR-005: Monolenguaje en Python](adr/adr-005-monolenguaje-python.md) | Todo el sistema en Python, con Streamlit y sin API REST |
 | [Matriz de trazabilidad](trazabilidad/matriz.md) | Relación entre OE, requisitos, módulos, ADR, estándares y pruebas (generada) |
 | [Matriz de verificación](trazabilidad/vcrm.md) | Método y estado de verificación de cada requisito (generada) |
 
