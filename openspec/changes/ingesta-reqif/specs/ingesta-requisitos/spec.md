@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Permite incorporar al hilo digital los requisitos exportados por herramientas de gestión de requisitos en formato ReqIF, conservando su identidad y sus relaciones.
+Permite incorporar al hilo digital los requisitos exportados por herramientas de gestión de requisitos en formato ReqIF, conservando su identidad y su procedencia.
 
 ## ADDED Requirements
 
@@ -21,13 +21,13 @@ El sistema SHALL asignar a cada requisito un identificador derivado de su identi
 - **WHEN** se ingiere dos veces el mismo fichero ReqIF
 - **THEN** los identificadores de los requisitos obtenidos son idénticos en ambas ingestas
 
-### Requirement: Conservación de relaciones entre requisitos
-El sistema SHALL conservar cada `SpecRelation` del fichero como un enlace entre los dos requisitos que relaciona.
+### Requirement: Procedencia de los requisitos
+El sistema SHALL registrar en cada requisito el fichero del que procede, con la ruta tal como se indicó al ingerirlo y con `/` como separador, de modo que el resultado no dependa de la máquina. Quien invoca el lector indica la ruta relativa al repositorio.
 
-#### Scenario: Requisito derivado de otro
-- **GIVEN** un fichero ReqIF con una `SpecRelation` del requisito R2 al requisito R1
-- **WHEN** se ingiere el fichero
-- **THEN** el resultado incluye un enlace de R2 a R1
+#### Scenario: Ruta del fichero
+- **GIVEN** el fichero `data/requisitos.reqif`
+- **WHEN** se ingiere el fichero, también en Windows
+- **THEN** la procedencia de cada requisito es `data/requisitos.reqif`
 
 ### Requirement: Errores de formato localizados
 El sistema MUST notificar cada elemento mal formado indicando el fichero y el identificador afectados, y SHALL seguir procesando el resto de requisitos válidos.

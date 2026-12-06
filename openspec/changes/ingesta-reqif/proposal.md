@@ -9,12 +9,13 @@ Issue: **D2 – Parser de ReqIF (#24)**. Objetivo específico: **OE3** (conector
 ## What Changes
 
 - Nuevo lector de ficheros ReqIF (`.reqif`) que extrae los requisitos (identificador, título, texto y atributos relevantes) a objetos del modelo de dominio (D1).
-- Las relaciones `SpecRelation` presentes en el fichero se conservan como enlaces entre requisitos.
+- Cada requisito recuerda el fichero del que procede, con la ruta en formato POSIX (`data/requisitos.reqif`).
 - Los errores de formato se notifican con el fichero y el elemento afectados, sin abortar la lectura de los demás requisitos.
 
 Fuera de alcance:
 - `.reqifz` (ReqIF comprimido) y adjuntos XHTML embebidos más allá de su texto plano.
 - Escritura o exportación a ReqIF.
+- Las relaciones entre requisitos (`SpecRelation`): el modelo de dominio solo tiene los enlaces `satisfiedBy` y `validatesRequirement`, la ontología no tiene una relación entre requisitos y no se pueden añadir más términos `dt:` (RF-05). Tampoco las pide RF-01 ni las contienen los ReqIF del caso de estudio.
 - Mapeo a RDF y carga en Fuseki (D5 #27 y B4 #14).
 
 ## Capabilities
