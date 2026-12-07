@@ -10,7 +10,12 @@ from rdflib import URIRef
 from dt.ingest.gherkin_parser import parse_gherkin, parse_gherkin_file
 from dt.ingest.reqif_parser import parse_reqif_file
 from dt.ingest.sysml_parser import parse_sysml, parse_sysml_file
-from dt.linking import BrokenReference, ResolvedLinks, resolve_explicit_links
+from dt.linking import (
+    BrokenReference,
+    DuplicateIdentifier,
+    ResolvedLinks,
+    resolve_explicit_links,
+)
 from dt.mapping import OSLC_QM, OSLC_RM, to_graph
 from dt.model import (
     Link,
@@ -213,8 +218,83 @@ def test_un_enlace_roto_no_impide_conservar_los_demas_y_se_mantiene_el_orden():
     assert [a.missing_id for a in resultado.warnings] == ["REQ-002"]
 
 
+@pytest.mark.req("RF-11")
+def test_un_requisito_o_una_prueba_declarados_en_sysml_que_no_existen_dan_un_aviso():
+    modelo = parse_sysml(SYSML, "dron.sysml")
+    # Solo existen REQ-001 y TC-07: REQ-002 no está en ReqIF, aunque el modelo lo declara.
+    artefactos = [*requisitos(1), *pruebas(7), *modelo.parts]
+    declarados = [*modelo.requirement_ids, *modelo.test_case_ids]
+
+    resultado = resolve_explicit_links([*artefactos], [], declared_ids=declarados)
+
+    (aviso,) = resultado.warnings
+    assert aviso.link is None
+    assert aviso.missing_id == "REQ-002"
+    assert aviso.role == "declaración"
+    assert "REQ-002" in str(aviso)
+    assert "SysML" in str(aviso)
+
+
+@pytest.mark.req("RF-11")
+def test_una_prueba_declarada_en_sysml_que_no_esta_en_gherkin_da_un_aviso_aunque_nadie_la_enlace():
+    resultado = resolve_explicit_links(requisitos(1), [], declared_ids=["TC-09"])
+
+    assert [(a.role, a.missing_id) for a in resultado.warnings] == [("declaración", "TC-09")]
+
+
+@pytest.mark.req("RF-11")
+def test_un_identificador_declarado_que_ya_se_avisa_por_un_enlace_no_se_repite(caplog):
+    modelo = parse_sysml(SYSML, "dron.sysml")
+    artefactos = [*requisitos(1), *pruebas(7), *modelo.parts]
+    declarados = [*modelo.requirement_ids, *modelo.test_case_ids]
+
+    with caplog.at_level(logging.WARNING, logger="dt.linking.explicit"):
+        resultado = resolve_explicit_links(artefactos, modelo.links, declared_ids=declarados)
+
+    # REQ-002 falta: el aviso del `satisfy` (con línea) basta, sin otro de la declaración.
+    (aviso,) = resultado.warnings
+    assert aviso.link is not None
+    assert aviso.missing_id == "REQ-002"
+    assert len(caplog.records) == 1
+
+
+@pytest.mark.req("RF-11")
+def test_un_identificador_declarado_dos_veces_da_un_solo_aviso():
+    resultado = resolve_explicit_links([], [], declared_ids=["REQ-009", "REQ-009"])
+
+    assert [a.missing_id for a in resultado.warnings] == ["REQ-009"]
+
+
+@pytest.mark.req("RF-11")
+def test_un_identificador_repetido_entre_ficheros_da_un_aviso_con_los_dos_lugares(caplog):
+    en_a = TestCase(id="TC-01", title="a", source=SourceLocation("pruebas/a.feature", 3))
+    en_b = TestCase(id="TC-01", title="b", source=SourceLocation("pruebas/b.feature", 8))
+
+    with caplog.at_level(logging.WARNING, logger="dt.linking.explicit"):
+        resultado = resolve_explicit_links([en_a, en_b], [])
+
+    assert resultado.duplicates == (DuplicateIdentifier("TC-01", en_a.source, en_b.source),)
+    texto = str(resultado.duplicates[0])
+    assert "TC-01" in texto
+    assert "pruebas/a.feature:3" in texto
+    assert "pruebas/b.feature:8" in texto
+    assert resultado.warnings == ()
+    assert len(caplog.records) == 1
+
+
+@pytest.mark.req("RF-11")
+def test_un_identificador_repetido_sin_origen_conocido_tambien_se_avisa():
+    resultado = resolve_explicit_links([*requisitos(1), *requisitos(1)], [])
+
+    (duplicado,) = resultado.duplicates
+    assert duplicado.id == "REQ-001"
+    assert "origen desconocido" in str(duplicado)
+
+
 def test_sin_enlaces_no_hay_nada_que_resolver():
-    assert resolve_explicit_links(requisitos(1), []) == ResolvedLinks(links=(), warnings=())
+    assert resolve_explicit_links(requisitos(1), []) == ResolvedLinks(
+        links=(), warnings=(), duplicates=()
+    )
 
 
 def test_los_enlaces_resueltos_se_convierten_en_tripletas_del_grafo():
@@ -235,7 +315,7 @@ def test_los_enlaces_resueltos_se_convierten_en_tripletas_del_grafo():
 
 
 def leer_caso(version: str):
-    """Artefactos y enlaces que salen de leer los tres ficheros de una versión del caso."""
+    """Artefactos, enlaces e identificadores declarados al leer los tres ficheros de una versión."""
     carpeta = DATA / version
     modelo = parse_sysml_file(carpeta / "modelo.sysml")
     requisitos_leidos = parse_reqif_file(carpeta / "requisitos.reqif")
@@ -248,7 +328,8 @@ def leer_caso(version: str):
         *(t for p in pruebas_leidas for t in p.test_cases),
     ]
     enlaces = [*modelo.links, *(e for p in pruebas_leidas for e in p.links)]
-    return artefactos, enlaces
+    declarados = [*modelo.requirement_ids, *modelo.test_case_ids]
+    return artefactos, enlaces, declarados
 
 
 def enlaces_explicitos_esperados(columna: str) -> set[tuple[str, str, str]]:
@@ -260,7 +341,7 @@ def enlaces_explicitos_esperados(columna: str) -> set[tuple[str, str, str]]:
         }
 
 
-@pytest.mark.req("RF-08", "RF-10")
+@pytest.mark.req("RF-08", "RF-10", "RF-11")
 @pytest.mark.parametrize(
     ("version", "columna", "total"),
     [
@@ -271,13 +352,15 @@ def enlaces_explicitos_esperados(columna: str) -> set[tuple[str, str, str]]:
 def test_el_caso_de_estudio_da_exactamente_sus_enlaces_explicitos_y_ningun_aviso(
     version, columna, total
 ):
-    artefactos, enlaces = leer_caso(version)
+    artefactos, enlaces, declarados = leer_caso(version)
 
-    resultado = resolve_explicit_links(artefactos, enlaces)
+    resultado = resolve_explicit_links(artefactos, enlaces, declared_ids=declarados)
 
     assert tripletas(resultado.links) == enlaces_explicitos_esperados(columna)
     assert len(resultado.links) == total
+    assert declarados
     assert resultado.warnings == ()
+    assert resultado.duplicates == ()
 
 
 @pytest.mark.req("RF-08", "RF-09", "RF-10")

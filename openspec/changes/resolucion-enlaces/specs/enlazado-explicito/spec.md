@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Permite fijar los enlaces de trazabilidad que ya declaran los artefactos (`satisfy`, `verify` y las etiquetas de requisito) y avisar de los que apuntan a un identificador inexistente, para que el defecto se corrija en el fichero de origen en vez de entrar en el grafo.
+Permite fijar los enlaces de trazabilidad que ya declaran los artefactos (`satisfy`, `verify` y las etiquetas de requisito) y avisar de los que apuntan a un identificador inexistente, de lo que declara el modelo SysML y no existe y de los identificadores repetidos, para que el defecto se corrija en el fichero de origen en vez de entrar en el grafo.
 
 ## ADDED Requirements
 
@@ -51,3 +51,35 @@ Si un enlace explícito apunta a un identificador que no existe, el sistema SHAL
 - **GIVEN** un enlace roto declarado en `pruebas/vuelo.feature`, línea 4
 - **WHEN** se resuelven los enlaces
 - **THEN** se registra un mensaje de nivel `WARNING` que contiene `pruebas/vuelo.feature:4` y el identificador que falta
+
+### Requirement: Aviso de lo que declara el modelo SysML y no existe
+Si el modelo SysML declara un requisito o una prueba que no existe entre los artefactos leídos de ReqIF y de Gherkin, el sistema SHALL registrar un aviso con el identificador, aunque ningún enlace lo use. El aviso SHALL devolverse a quien llama y registrarse en el log con nivel `WARNING`. Si un enlace ya avisa de ese identificador, el aviso de la declaración NO SHALL repetirse.
+
+#### Scenario: Requisito declarado en SysML que no existe en ReqIF
+- **GIVEN** un modelo SysML que declara `REQ-001` y `REQ-002`, y unos requisitos entre los que no está `REQ-002`
+- **WHEN** se resuelven los enlaces indicando los identificadores declarados por el modelo
+- **THEN** hay un aviso por `REQ-002` sin enlace asociado
+
+#### Scenario: Prueba declarada en SysML que nadie enlaza
+- **GIVEN** una prueba `TC-09` declarada por el modelo, sin ningún `verify`, y ningún caso de prueba `TC-09` en Gherkin
+- **WHEN** se resuelven los enlaces
+- **THEN** hay un aviso por `TC-09`
+
+#### Scenario: Identificador ya avisado por un enlace
+- **GIVEN** un modelo que declara `REQ-002` y tiene `satisfy alcance by radio;`, y unos requisitos entre los que no está `REQ-002`
+- **WHEN** se resuelven los enlaces
+- **THEN** hay un único aviso por `REQ-002`, el del `satisfy` con su fichero y su línea
+
+### Requirement: Aviso de identificadores repetidos
+Si dos artefactos tienen el mismo identificador, el sistema SHALL devolver un aviso con el identificador y el lugar de los dos artefactos, y registrarlo en el log con nivel `WARNING`. El sistema NO SHALL descartar ningún artefacto: lo decide quien llama.
+
+#### Scenario: Prueba repetida en dos ficheros
+- **GIVEN** un caso de prueba `TC-01` en `pruebas/a.feature` línea 3 y otro `TC-01` en `pruebas/b.feature` línea 8
+- **WHEN** se resuelven los enlaces
+- **THEN** hay un aviso de duplicado con `TC-01` y los dos lugares
+- **AND** se registra un mensaje de nivel `WARNING`
+
+#### Scenario: Caso de estudio sin repetidos
+- **GIVEN** los tres ficheros de cada versión del caso de estudio
+- **WHEN** se resuelven los enlaces indicando los identificadores declarados por el modelo
+- **THEN** no hay avisos de referencias rotas ni de duplicados
