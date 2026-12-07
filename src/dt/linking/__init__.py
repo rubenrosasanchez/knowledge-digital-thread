@@ -1,5 +1,6 @@
 """Módulo de enlazado de artefactos (explícito y sugerido por IA)"""
 
+from dt.linking.explicit import BrokenReference, ResolvedLinks, resolve_explicit_links
 from dt.linking.suggester import (
     SUGGESTION_RESPONSE_SCHEMA,
     CandidatePair,
@@ -13,11 +14,14 @@ from dt.linking.suggester import (
 
 __all__ = [
     "SUGGESTION_RESPONSE_SCHEMA",
+    "BrokenReference",
     "CandidatePair",
     "LinkSuggester",
     "LinkSuggestion",
     "RecordedLinkSuggester",
+    "ResolvedLinks",
     "SuggestionStatus",
     "build_candidate_pairs",
     "parse_suggestions_response",
+    "resolve_explicit_links",
 ]
