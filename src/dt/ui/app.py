@@ -12,6 +12,7 @@ from dt.store.health import fuseki_is_up, fuseki_url
 from dt.ui.explorer import (
     DEFAULT_EXAMPLE_GRAPH,
     KIND_LABELS,
+    available_data_sources,
     build_cytoscape_elements,
     build_cytoscape_stylesheet,
     build_sample_suggestions_graph,
@@ -149,12 +150,16 @@ def main() -> None:
 
     url = fuseki_url()
     fuseki_ok = fuseki_is_up(url)
+    options = available_data_sources(fuseki_ok)
+    if not options:
+        st.error(
+            f"No hay origen de datos disponible: Fuseki no responde en {url} "
+            "y no existe el grafo de ejemplo local."
+        )
+        return
 
     with st.sidebar:
         st.header("Origen de datos")
-        options = ["Grafo de ejemplo (local)"]
-        if fuseki_ok:
-            options.append("Almacén Fuseki")
         source_mode = st.radio("Fuente del grafo", options=options, index=0)
         include_suggestions = st.checkbox(
             "Mostrar enlaces sugeridos por IA",
