@@ -338,14 +338,16 @@ def _render_impact(main_graph: Graph, suggestions_graph: Graph | None) -> None:
             st.session_state["impact_last_cyto_nodes"] = []
             st.rerun()
 
-        if st.button(
-            "Marcar como modificado",
-            type="primary",
-            use_container_width=True,
+        if (
+            st.button(
+                "Marcar como modificado",
+                type="primary",
+                use_container_width=True,
+            )
+            and active_source != candidate_id
         ):
-            if active_source != candidate_id:
-                st.session_state["impact_source_id"] = candidate_id
-                st.rerun()
+            st.session_state["impact_source_id"] = candidate_id
+            st.rerun()
 
     impact = build_impact_report(main_graph, explorer, active_source)
 
@@ -401,6 +403,7 @@ def _render_impact(main_graph: Graph, suggestions_graph: Graph | None) -> None:
                 use_container_width=True,
                 hide_index=True,
             )
+
 
 def main() -> None:
     st.set_page_config(page_title="Digital Thread — Trazabilidad", layout="wide")
