@@ -237,7 +237,7 @@ Dado el alcance acotado de este trabajo, usamos 0,364 como estimación de planif
 
 ## Registro del esfuerzo real y calibración
 
-**Registro.** Al cerrar cada tarea se anota en un comentario de su issue la línea `Horas reales: <n> (ingeniería de sistemas | desarrollo)`.
+**Registro.** Al cerrar cada tarea se rellenan en su tarjeta del [tablero del proyecto](https://github.com/users/rubenrosasanchez/projects/4) los campos numéricos `Horas ingeniería de sistemas` y `Horas desarrollo`, con el decimal en punto (por ejemplo, `1.5`). Cada tarea usa el campo que le corresponde. Las tareas cerradas antes de crear los campos llevaban la línea `Horas reales (estimadas a posteriori): <n> (ingeniería de sistemas | desarrollo)` en un comentario de su issue; esos comentarios se conservan y sus valores están ya en los campos. La vista de tabla del tablero suma cada campo, y esa suma es la que se usa en la calibración.
 
 **Qué cuenta como ingeniería de sistemas.** Los requisitos, la arquitectura y los ADR, la ontología y el grafo de ejemplo, el caso de estudio y sus datos de referencia, las shapes y las consultas, y la verificación y validación (matriz de verificación, métricas y evaluación). El desarrollo (analizadores, mapeo, enlazado, línea de comandos, interfaz, CI y Docker) se registra aparte.
 
