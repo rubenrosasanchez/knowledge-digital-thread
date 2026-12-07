@@ -1,4 +1,4 @@
-"""Punto de entrada de la interfaz web en Streamlit (explorador del grafo)."""
+"""Interfaz web en Streamlit: explorador, cobertura SHACL/SPARQL, impacto y re-ingesta."""
 
 from __future__ import annotations
 
@@ -7,8 +7,17 @@ from rdflib import Graph
 from st_cytoscape import cytoscape
 
 from dt import __version__
-from dt.store.client import FusekiClient, FusekiError
+from dt.store.client import MAIN_GRAPH, SUGGESTIONS_GRAPH, FusekiClient, FusekiError
 from dt.store.health import fuseki_is_up, fuseki_url
+from dt.ui.coverage_impact import (
+    build_coverage_report,
+    build_impact_cytoscape_elements,
+    build_impact_report,
+    build_impact_stylesheet,
+    format_coverage_matrix_records,
+    format_impacted_records,
+    reingest_data,
+)
 from dt.ui.explorer import (
     DEFAULT_EXAMPLE_GRAPH,
     KIND_LABELS,
@@ -20,9 +29,6 @@ from dt.ui.explorer import (
     load_explorer_data,
     load_ttl_graph,
 )
-
-GRAPH_MAIN = "urn:dt:graph:main"
-GRAPH_SUGGESTIONS = "urn:dt:graph:suggestions"
 
 CUSTOM_CSS = """
 <style>
@@ -91,6 +97,15 @@ CUSTOM_CSS = """
         border-top: 2.5px dashed #A855F7;
         flex-shrink: 0;
     }
+    .gap-alert {
+        background-color: rgba(239, 68, 68, 0.14);
+        border: 1px solid #EF4444;
+        border-left: 5px solid #EF4444;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        color: #FCA5A5;
+    }
 </style>
 """
 
@@ -133,8 +148,8 @@ LEGEND_HTML = """
 def _load_graphs(source_mode: str, include_suggestions: bool) -> tuple[Graph, Graph | None]:
     if source_mode == "Almacén Fuseki":
         client = FusekiClient(fuseki_url())
-        main_graph = client.get_graph(GRAPH_MAIN)
-        sug_graph = client.get_graph(GRAPH_SUGGESTIONS) if include_suggestions else None
+        main_graph = client.get_graph(MAIN_GRAPH)
+        sug_graph = client.get_graph(SUGGESTIONS_GRAPH) if include_suggestions else None
         return main_graph, sug_graph
 
     main_graph = load_ttl_graph(DEFAULT_EXAMPLE_GRAPH)
@@ -142,47 +157,7 @@ def _load_graphs(source_mode: str, include_suggestions: bool) -> tuple[Graph, Gr
     return main_graph, sug_graph
 
 
-def main() -> None:
-    st.set_page_config(page_title="Digital Thread — Explorador", layout="wide")
-    st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
-    st.title("Digital Thread — Explorador del grafo")
-    st.caption(f"dt {__version__}")
-
-    url = fuseki_url()
-    fuseki_ok = fuseki_is_up(url)
-    options = available_data_sources(fuseki_ok)
-    if not options:
-        st.error(
-            f"No hay origen de datos disponible: Fuseki no responde en {url} "
-            "y no existe el grafo de ejemplo local."
-        )
-        return
-
-    with st.sidebar:
-        st.header("Origen de datos")
-        source_mode = st.radio("Fuente del grafo", options=options, index=0)
-        include_suggestions = st.checkbox(
-            "Mostrar enlaces sugeridos por IA",
-            value=True,
-            help="Dibuja con línea discontinua las sugerencias pendientes de revisión.",
-        )
-
-        st.divider()
-        st.subheader("Leyenda")
-        st.markdown(LEGEND_HTML, unsafe_allow_html=True)
-
-        st.divider()
-        if fuseki_ok:
-            st.success(f"Fuseki accesible en {url}")
-        else:
-            st.info(f"Fuseki no disponible ({url}); usando modo local.")
-
-    try:
-        main_graph, suggestions_graph = _load_graphs(source_mode, include_suggestions)
-    except FusekiError as exc:
-        st.error(f"Error al consultar Fuseki: {exc}")
-        return
-
+def _render_explorer(main_graph: Graph, suggestions_graph: Graph | None) -> None:
     explorer = load_explorer_data(main_graph, suggestions_graph)
     if not explorer.nodes:
         st.warning("El grafo seleccionado no contiene artefactos para mostrar.")
@@ -194,7 +169,6 @@ def main() -> None:
         current_selected = None
 
     last_cyto_nodes: list[str] = st.session_state.get("last_cyto_nodes", [])
-
     col_graph, col_detail = st.columns([2.2, 1], gap="large")
 
     with col_graph:
@@ -280,6 +254,230 @@ def main() -> None:
             )
             if nb.rationale:
                 st.caption(nb.rationale)
+
+
+def _render_coverage(main_graph: Graph) -> None:
+    st.subheader("Matriz de cobertura y validación SHACL")
+    report = build_coverage_report(main_graph)
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Requisitos", report.total_requirements)
+    m2.metric("Cobertura partes (Q6)", f"{report.satisfied_pct:.1f}%", f"{report.satisfied_count}")
+    m3.metric("Cobertura pruebas (Q6)", f"{report.verified_pct:.1f}%", f"{report.verified_count}")
+    m4.metric("Huecos SHACL", report.gap_count)
+
+    st.divider()
+    st.markdown("**Matriz requisito × (partes, casos de prueba)**")
+    records = format_coverage_matrix_records(report)
+    if records:
+
+        def _style_gap_row(row: object) -> list[str]:
+            hueco_val = str(getattr(row, "get", lambda *_: "")("Hueco SHACL", ""))
+            if hueco_val and hueco_val != "OK":
+                return ["background-color: rgba(239, 68, 68, 0.22); color: #FECACA;"] * len(row)
+            return [""] * len(row)
+
+        try:
+            import pandas as pd
+
+            df = pd.DataFrame(records)
+            styled = df.style.apply(_style_gap_row, axis=1)
+            st.dataframe(styled, use_container_width=True, hide_index=True)
+        except ImportError:
+            st.dataframe(records, use_container_width=True, hide_index=True)
+    else:
+        st.info("No hay requisitos en el grafo actual.")
+
+    st.divider()
+    st.markdown("**Huecos detectados por SHACL**")
+    if not report.violations:
+        st.success("No se han encontrado violaciones SHACL en el grafo.")
+    else:
+        for violation in report.violations:
+            st.markdown(
+                f'<div class="gap-alert"><strong>{violation.nodo}</strong> '
+                f"(<code>{violation.shape}</code>): {violation.mensaje}</div>",
+                unsafe_allow_html=True,
+            )
+
+
+def _render_impact(main_graph: Graph, suggestions_graph: Graph | None) -> None:
+    st.subheader("Análisis de impacto ante cambios (Q5)")
+    explorer = load_explorer_data(main_graph, suggestions_graph)
+    if not explorer.nodes:
+        st.warning("El grafo seleccionado no contiene artefactos para analizar impacto.")
+        return
+
+    node_ids = list(explorer.nodes.keys())
+    if (
+        "impact_source_id" not in st.session_state
+        or st.session_state["impact_source_id"] not in explorer.nodes
+    ):
+        st.session_state["impact_source_id"] = node_ids[0]
+
+    active_source: str = st.session_state["impact_source_id"]
+
+    if (
+        "impact_candidate_id" not in st.session_state
+        or st.session_state["impact_candidate_id"] not in explorer.nodes
+    ):
+        st.session_state["impact_candidate_id"] = active_source
+
+    candidate_id: str = st.session_state["impact_candidate_id"]
+
+    col_ctrl, col_info = st.columns([1.4, 1], gap="large")
+    with col_ctrl:
+        picked = st.selectbox(
+            "Artefacto candidato",
+            options=node_ids,
+            index=node_ids.index(candidate_id),
+        )
+        if picked != candidate_id:
+            st.session_state["impact_candidate_id"] = picked
+            st.session_state["impact_last_cyto_nodes"] = []
+            st.rerun()
+
+        if (
+            st.button(
+                "Marcar como modificado",
+                type="primary",
+                use_container_width=True,
+            )
+            and active_source != candidate_id
+        ):
+            st.session_state["impact_source_id"] = candidate_id
+            st.rerun()
+
+    impact = build_impact_report(main_graph, explorer, active_source)
+
+    with col_info:
+        st.markdown(f"**Artefacto marcado como modificado:** `{impact.source_id}`")
+        st.metric("Artefactos afectados", len(impact.affected_ids))
+
+    last_cyto_nodes: list[str] = st.session_state.get("impact_last_cyto_nodes", [])
+    col_graph, col_list = st.columns([2, 1], gap="large")
+    with col_graph:
+        elements = build_impact_cytoscape_elements(explorer, impact)
+        stylesheet = build_impact_stylesheet(build_cytoscape_stylesheet())
+        selection = cytoscape(
+            elements,
+            stylesheet,
+            layout={
+                "name": "breadthfirst",
+                "directed": True,
+                "fit": True,
+                "padding": 32,
+                "spacingFactor": 1.35,
+            },
+            selection_type="single",
+            user_zooming_enabled=True,
+            user_panning_enabled=True,
+            min_zoom=0.35,
+            max_zoom=2.5,
+            key="impact_cytoscape",
+            height="540px",
+        )
+        st.caption(
+            "Haz clic en un nodo para elegirlo como candidato y pulsa «Marcar como modificado»."
+        )
+
+        clicked_nodes = selection.get("nodes", []) if isinstance(selection, dict) else []
+        if clicked_nodes != last_cyto_nodes:
+            st.session_state["impact_last_cyto_nodes"] = clicked_nodes
+            if (
+                clicked_nodes
+                and clicked_nodes[0] in explorer.nodes
+                and clicked_nodes[0] != candidate_id
+            ):
+                st.session_state["impact_candidate_id"] = clicked_nodes[0]
+                st.rerun()
+
+    with col_list:
+        st.markdown("**Lista de artefactos afectados**")
+        if not impact.affected_nodes:
+            st.info("No hay otros artefactos alcanzables desde el elemento modificado.")
+        else:
+            st.dataframe(
+                format_impacted_records(impact),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+
+def main() -> None:
+    st.set_page_config(page_title="Digital Thread — Trazabilidad", layout="wide")
+    st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+    st.title("Digital Thread — Trazabilidad del grafo")
+    st.caption(f"dt {__version__}")
+
+    url = fuseki_url()
+    fuseki_ok = fuseki_is_up(url)
+    options = available_data_sources(fuseki_ok)
+    if not options:
+        st.error(
+            f"No hay origen de datos disponible: Fuseki no responde en {url} "
+            "y no existe el grafo de ejemplo local."
+        )
+        return
+
+    with st.sidebar:
+        st.header("Navegación")
+        screen = st.radio(
+            "Pantalla",
+            options=["Explorador", "Cobertura", "Impacto"],
+            index=0,
+        )
+
+        st.divider()
+        st.header("Origen de datos")
+        source_mode = st.radio("Fuente del grafo", options=options, index=0)
+        include_suggestions = st.checkbox(
+            "Mostrar enlaces sugeridos por IA",
+            value=True,
+            help="Dibuja con línea discontinua las sugerencias pendientes de revisión.",
+        )
+
+        if st.button(
+            "Re-ingerir datos",
+            use_container_width=True,
+            help="Recarga el grafo desde la fuente seleccionada",
+        ):
+            try:
+                client = FusekiClient(url) if source_mode == "Almacén Fuseki" else None
+                result = reingest_data(
+                    source_path=DEFAULT_EXAMPLE_GRAPH,
+                    use_fuseki=source_mode == "Almacén Fuseki",
+                    fuseki_client=client,
+                )
+                st.success(
+                    f"Grafo recargado ({result.source_label}): "
+                    f"{result.node_count} nodos, {result.edge_count} enlaces."
+                )
+            except FusekiError as exc:
+                st.error(f"Error al recargar desde Fuseki: {exc}")
+
+        st.divider()
+        st.subheader("Leyenda")
+        st.markdown(LEGEND_HTML, unsafe_allow_html=True)
+
+        st.divider()
+        if fuseki_ok:
+            st.success(f"Fuseki accesible en {url}")
+        else:
+            st.info(f"Fuseki no disponible ({url}); usando modo local.")
+
+    try:
+        main_graph, suggestions_graph = _load_graphs(source_mode, include_suggestions)
+    except FusekiError as exc:
+        st.error(f"Error al consultar Fuseki: {exc}")
+        return
+
+    if screen == "Explorador":
+        _render_explorer(main_graph, suggestions_graph)
+    elif screen == "Cobertura":
+        _render_coverage(main_graph)
+    else:
+        _render_impact(main_graph, suggestions_graph)
 
 
 if __name__ == "__main__":
