@@ -310,30 +310,42 @@ def _render_impact(main_graph: Graph, suggestions_graph: Graph | None) -> None:
         return
 
     node_ids = list(explorer.nodes.keys())
-    default_artifact = st.session_state.get("impact_source_id")
-    if default_artifact not in explorer.nodes:
-        default_artifact = node_ids[0]
+    if (
+        "impact_source_id" not in st.session_state
+        or st.session_state["impact_source_id"] not in explorer.nodes
+    ):
+        st.session_state["impact_source_id"] = node_ids[0]
+
+    active_source: str = st.session_state["impact_source_id"]
+
+    if (
+        "impact_candidate_id" not in st.session_state
+        or st.session_state["impact_candidate_id"] not in explorer.nodes
+    ):
+        st.session_state["impact_candidate_id"] = active_source
+
+    candidate_id: str = st.session_state["impact_candidate_id"]
 
     col_ctrl, col_info = st.columns([1.4, 1], gap="large")
     with col_ctrl:
-        selected_source = st.selectbox(
+        picked = st.selectbox(
             "Artefacto candidato",
             options=node_ids,
-            index=node_ids.index(default_artifact),
-            key="impact_candidate_select",
+            index=node_ids.index(candidate_id),
         )
-        mark_modified = st.button(
+        if picked != candidate_id:
+            st.session_state["impact_candidate_id"] = picked
+            st.session_state["impact_last_cyto_nodes"] = []
+            st.rerun()
+
+        if st.button(
             "Marcar como modificado",
             type="primary",
             use_container_width=True,
-        )
-        if mark_modified:
-            st.session_state["impact_source_id"] = selected_source
-
-    active_source: str = st.session_state.get("impact_source_id", selected_source)
-    if active_source not in explorer.nodes:
-        active_source = selected_source
-        st.session_state["impact_source_id"] = active_source
+        ):
+            if active_source != candidate_id:
+                st.session_state["impact_source_id"] = candidate_id
+                st.rerun()
 
     impact = build_impact_report(main_graph, explorer, active_source)
 
@@ -341,11 +353,12 @@ def _render_impact(main_graph: Graph, suggestions_graph: Graph | None) -> None:
         st.markdown(f"**Artefacto marcado como modificado:** `{impact.source_id}`")
         st.metric("Artefactos afectados", len(impact.affected_ids))
 
+    last_cyto_nodes: list[str] = st.session_state.get("impact_last_cyto_nodes", [])
     col_graph, col_list = st.columns([2, 1], gap="large")
     with col_graph:
         elements = build_impact_cytoscape_elements(explorer, impact)
         stylesheet = build_impact_stylesheet(build_cytoscape_stylesheet())
-        cytoscape(
+        selection = cytoscape(
             elements,
             stylesheet,
             layout={
@@ -363,6 +376,20 @@ def _render_impact(main_graph: Graph, suggestions_graph: Graph | None) -> None:
             key="impact_cytoscape",
             height="540px",
         )
+        st.caption(
+            "Haz clic en un nodo para elegirlo como candidato y pulsa «Marcar como modificado»."
+        )
+
+        clicked_nodes = selection.get("nodes", []) if isinstance(selection, dict) else []
+        if clicked_nodes != last_cyto_nodes:
+            st.session_state["impact_last_cyto_nodes"] = clicked_nodes
+            if (
+                clicked_nodes
+                and clicked_nodes[0] in explorer.nodes
+                and clicked_nodes[0] != candidate_id
+            ):
+                st.session_state["impact_candidate_id"] = clicked_nodes[0]
+                st.rerun()
 
     with col_list:
         st.markdown("**Lista de artefactos afectados**")
@@ -374,7 +401,6 @@ def _render_impact(main_graph: Graph, suggestions_graph: Graph | None) -> None:
                 use_container_width=True,
                 hide_index=True,
             )
-
 
 def main() -> None:
     st.set_page_config(page_title="Digital Thread — Trazabilidad", layout="wide")
