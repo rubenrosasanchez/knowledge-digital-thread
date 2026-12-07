@@ -14,7 +14,7 @@
 ## 3. Integración
 
 - [x] 3.1 Marcar con `@pytest.mark.req("RF-04")` las pruebas de errores de los tres parsers, ahora que hay uno de cada formato, y verificar que `uv run pytest -m req` las recoge
-- [ ] 3.2 Verificar que `uv run pytest`, `uv run ruff check src tests`, `uv run ruff format --check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
+- [x] 3.2 Verificar que `uv run pytest`, `uv run ruff check src tests`, `uv run ruff format --check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
 
 ## Workflow follow-up
 
