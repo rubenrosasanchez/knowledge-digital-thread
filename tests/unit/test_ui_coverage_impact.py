@@ -16,7 +16,12 @@ from dt.ui.coverage_impact import (
     build_impact_report,
     reingest_data,
 )
-from dt.ui.explorer import DEFAULT_EXAMPLE_GRAPH, load_explorer_data, load_ttl_graph
+from dt.ui.explorer import (
+    DEFAULT_EXAMPLE_GRAPH,
+    build_sample_suggestions_graph,
+    load_explorer_data,
+    load_ttl_graph,
+)
 
 KDT = Namespace("https://w3id.org/kdt/id/")
 DT = Namespace("https://w3id.org/kdt/def#")
@@ -133,21 +138,39 @@ def test_pantalla_impacto_resalta_artefactos_afectados_y_lista() -> None:
     assert "dimmed" in node_elements["REQ-002"]["classes"]
 
 
-@pytest.mark.req("RF-35")
-def test_reingesta_local_y_con_fuseki() -> None:
+@pytest.mark.req("RF-36")
+def test_impacto_excluye_aristas_sugeridas() -> None:
+    graph = load_ttl_graph(DEFAULT_EXAMPLE_GRAPH)
+    suggestions = build_sample_suggestions_graph()
+    explorer = load_explorer_data(graph, suggestions)
+
+    suggested_edge_ids = {edge.id for edge in explorer.edges if edge.suggested}
+    assert suggested_edge_ids
+
+    impact = build_impact_report(graph, explorer, "REQ-001")
+    assert impact.highlighted_edge_ids.isdisjoint(suggested_edge_ids)
+
+    elements = build_impact_cytoscape_elements(explorer, impact)
+    edge_elements = {el["data"]["id"]: el for el in elements if "source" in el["data"]}
+    for edge_id in suggested_edge_ids:
+        assert "impacted" not in edge_elements[edge_id]["classes"]
+        assert "dimmed" in edge_elements[edge_id]["classes"]
+
+
+def test_reingesta_local_y_con_fuseki_no_sobrescribe() -> None:
     local_result = reingest_data(source_path=DEFAULT_EXAMPLE_GRAPH, use_fuseki=False)
     assert local_result.pushed_to_fuseki is False
     assert local_result.node_count == 13
     assert local_result.edge_count > 0
 
     fake_client = _FakeFusekiClient()
+    fake_client.stored = load_ttl_graph(DEFAULT_EXAMPLE_GRAPH)
     fuseki_result = reingest_data(
         source_path=DEFAULT_EXAMPLE_GRAPH,
         use_fuseki=True,
         fuseki_client=fake_client,
         graph_uri=MAIN_GRAPH,
     )
-    assert fuseki_result.pushed_to_fuseki is True
-    assert len(fake_client.put_calls) == 1
-    assert fake_client.put_calls[0][0] == MAIN_GRAPH
+    assert fuseki_result.pushed_to_fuseki is False
+    assert fake_client.put_calls == []
     assert fuseki_result.node_count == 13

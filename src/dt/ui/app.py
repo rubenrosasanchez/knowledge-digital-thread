@@ -146,14 +146,13 @@ LEGEND_HTML = """
 
 
 def _load_graphs(source_mode: str, include_suggestions: bool) -> tuple[Graph, Graph | None]:
-    cached_graph: Graph | None = st.session_state.get("reingested_graph")
     if source_mode == "Almacén Fuseki":
         client = FusekiClient(fuseki_url())
-        main_graph = cached_graph if cached_graph is not None else client.get_graph(MAIN_GRAPH)
+        main_graph = client.get_graph(MAIN_GRAPH)
         sug_graph = client.get_graph(SUGGESTIONS_GRAPH) if include_suggestions else None
         return main_graph, sug_graph
 
-    main_graph = cached_graph if cached_graph is not None else load_ttl_graph(DEFAULT_EXAMPLE_GRAPH)
+    main_graph = load_ttl_graph(DEFAULT_EXAMPLE_GRAPH)
     sug_graph = build_sample_suggestions_graph() if include_suggestions else None
     return main_graph, sug_graph
 
@@ -399,7 +398,7 @@ def _render_impact(main_graph: Graph, suggestions_graph: Graph | None) -> None:
             st.info("No hay otros artefactos alcanzables desde el elemento modificado.")
         else:
             st.dataframe(
-                format_impacted_records(explorer.edges, impact),
+                format_impacted_records(impact),
                 use_container_width=True,
                 hide_index=True,
             )
@@ -438,7 +437,11 @@ def main() -> None:
             help="Dibuja con línea discontinua las sugerencias pendientes de revisión.",
         )
 
-        if st.button("Re-ingerir datos", use_container_width=True):
+        if st.button(
+            "Re-ingerir datos",
+            use_container_width=True,
+            help="Recarga el grafo desde la fuente seleccionada",
+        ):
             try:
                 client = FusekiClient(url) if source_mode == "Almacén Fuseki" else None
                 result = reingest_data(
@@ -446,13 +449,12 @@ def main() -> None:
                     use_fuseki=source_mode == "Almacén Fuseki",
                     fuseki_client=client,
                 )
-                st.session_state["reingested_graph"] = result.graph
                 st.success(
-                    f"Re-ingesta completada ({result.source_label}): "
+                    f"Grafo recargado ({result.source_label}): "
                     f"{result.node_count} nodos, {result.edge_count} enlaces."
                 )
             except FusekiError as exc:
-                st.error(f"Error al re-ingerir en Fuseki: {exc}")
+                st.error(f"Error al recargar desde Fuseki: {exc}")
 
         st.divider()
         st.subheader("Leyenda")

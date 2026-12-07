@@ -14,7 +14,6 @@ from dt.queries import ejecutar
 from dt.store.client import MAIN_GRAPH, FusekiClient
 from dt.ui.explorer import (
     DEFAULT_EXAMPLE_GRAPH,
-    ExplorerEdge,
     ExplorerGraph,
     ExplorerNode,
     build_cytoscape_elements,
@@ -235,7 +234,9 @@ def build_impact_report(
     highlighted_edges: set[str] = {
         edge.id
         for edge in explorer.edges
-        if edge.source in highlighted_nodes and edge.target in highlighted_nodes
+        if not edge.suggested
+        and edge.source in highlighted_nodes
+        and edge.target in highlighted_nodes
     }
 
     affected_nodes = [explorer.nodes[node_id] for node_id in affected_ids]
@@ -336,23 +337,22 @@ def reingest_data(
     fuseki_client: FusekiClient | None = None,
     graph_uri: str = MAIN_GRAPH,
 ) -> ReingestResult:
-    """Recarga los datos desde el origen configurado y, si procede, sincroniza con Fuseki."""
-    graph = load_ttl_graph(source_path)
-    pushed = False
-
+    """Recarga el grafo desde la fuente seleccionada (sin sobrescribir Fuseki)."""
+    # TODO(D7): conectar este botón con la ingesta real (`dt ingest`) cuando esté disponible.
     if use_fuseki and fuseki_client is not None:
-        fuseki_client.put_graph(graph_uri, graph)
         graph = fuseki_client.get_graph(graph_uri)
-        pushed = True
+        label = f"Fuseki ({graph_uri})"
+    else:
+        graph = load_ttl_graph(source_path)
+        label = str(source_path.name)
 
     explorer: ExplorerGraph = load_explorer_data(graph)
-    label = f"Fuseki ({graph_uri})" if pushed else str(source_path.name)
     return ReingestResult(
         graph=graph,
         source_label=label,
         node_count=len(explorer.nodes),
         edge_count=len(explorer.edges),
-        pushed_to_fuseki=pushed,
+        pushed_to_fuseki=False,
     )
 
 
@@ -380,11 +380,8 @@ def format_coverage_matrix_records(report: CoverageReport) -> list[dict[str, str
     return records
 
 
-def format_impacted_records(
-    edges: list[ExplorerEdge], report: ImpactReport
-) -> list[dict[str, str]]:
+def format_impacted_records(report: ImpactReport) -> list[dict[str, str]]:
     """Devuelve registros tabulares de los artefactos afectados para la pantalla de impacto."""
-    _ = edges
     return [
         {
             "Artefacto": node.id,
