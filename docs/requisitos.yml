@@ -23,7 +23,7 @@
   descripcion: "Lectura del modelo lógico."
   patron: "ubicuo"
   metodo: "Test"
-  criterio: "Leer un modelo de ejemplo que contenga todas las construcciones del subconjunto (package, part def, part, requirement por referencia, satisfy ... by ... y verify) y comprobar que se obtienen exactamente las partes y relaciones esperadas."
+  criterio: "Leer un modelo de ejemplo que contenga todas las construcciones del subconjunto (package, part def, part, requirement por referencia, satisfy ... by ... y verification con verify) y comprobar que se obtienen exactamente las partes y relaciones esperadas."
   oe: "OE3"
   origen: "OE3 (conector de SysML v2); enunciado 6 (SysML v2)"
   diseno: "arquitectura 4.2"

@@ -22,6 +22,7 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY src ./src
+COPY .streamlit ./.streamlit
 RUN uv sync --locked --no-dev --no-editable \
     && useradd --system --uid 10001 --home-dir /app dt
 

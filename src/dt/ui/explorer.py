@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -101,6 +100,19 @@ class NodeDetails:
     node: ExplorerNode
     neighbors: list[NeighborInfo]
     chain_node_ids: list[str]
+
+
+def available_data_sources(
+    fuseki_ok: bool,
+    example_path: Path = DEFAULT_EXAMPLE_GRAPH,
+) -> list[str]:
+    """Devuelve las fuentes de datos disponibles manteniendo el grafo de ejemplo por defecto."""
+    options: list[str] = []
+    if example_path.exists():
+        options.append("Grafo de ejemplo (local)")
+    if fuseki_ok:
+        options.append("Almacén Fuseki")
+    return options
 
 
 def load_ttl_graph(path: Path = DEFAULT_EXAMPLE_GRAPH) -> Graph:
@@ -206,9 +218,16 @@ def load_explorer_data(
                     )
 
     if suggestions_graph is not None:
-        for sug_node in suggestions_graph.subjects(RDF.type, DT.SuggestedLink):
-            if not isinstance(sug_node, URIRef):
-                continue
+        seen_suggestions: set[tuple[str, str, str]] = set()
+        sug_nodes = sorted(
+            (
+                node
+                for node in suggestions_graph.subjects(RDF.type, DT.SuggestedLink)
+                if isinstance(node, URIRef)
+            ),
+            key=str,
+        )
+        for sug_node in sug_nodes:
             status = _literal_str(suggestions_graph, sug_node, DT.status) or "pending"
             if status == "rejected":
                 continue
@@ -227,10 +246,15 @@ def load_explorer_data(
             if src_id not in nodes or tgt_id not in nodes or rel_name is None:
                 continue
 
-            is_pending = status == "pending"
-            if not is_pending and (src_id, rel_name, tgt_id) in seen_confirmed:
+            sug_key = (src_id, rel_name, tgt_id)
+            if sug_key in seen_suggestions:
                 continue
 
+            is_pending = status == "pending"
+            if not is_pending and sug_key in seen_confirmed:
+                continue
+
+            seen_suggestions.add(sug_key)
             conf_raw = suggestions_graph.value(sug_node, DT.confidence)
             confidence = float(str(conf_raw)) if conf_raw is not None else None
             rationale = _literal_str(suggestions_graph, sug_node, DT.rationale)
@@ -257,23 +281,31 @@ def compute_traceability_chain(
     explorer: ExplorerGraph,
     start_id: str,
 ) -> tuple[set[str], set[str]]:
-    """Calcula los nodos y aristas alcanzables desde ``start_id`` en ambos sentidos."""
+    """Calcula los nodos y aristas directamente enlazados con ``start_id`` (como Q1)."""
     if start_id not in explorer.nodes:
         return set(), set()
 
     visited_nodes: set[str] = {start_id}
     visited_edges: set[str] = set()
-    queue: deque[str] = deque([start_id])
 
-    while queue:
-        current = queue.popleft()
-        for edge in explorer.edges:
-            if edge.source == current or edge.target == current:
-                visited_edges.add(edge.id)
-                other = edge.target if edge.source == current else edge.source
-                if other not in visited_nodes:
-                    visited_nodes.add(other)
-                    queue.append(other)
+    for edge in explorer.edges:
+        if edge.source == start_id or edge.target == start_id:
+            visited_edges.add(edge.id)
+            other = edge.target if edge.source == start_id else edge.source
+            visited_nodes.add(other)
+
+    # Recorrido completo en ambos sentidos (reservado para la pantalla de Impacto en E6):
+    # from collections import deque
+    # queue: deque[str] = deque([start_id])
+    # while queue:
+    #     current = queue.popleft()
+    #     for edge in explorer.edges:
+    #         if edge.source == current or edge.target == current:
+    #             visited_edges.add(edge.id)
+    #             other = edge.target if edge.source == current else edge.source
+    #             if other not in visited_nodes:
+    #                 visited_nodes.add(other)
+    #                 queue.append(other)
 
     return visited_nodes, visited_edges
 

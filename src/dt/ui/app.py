@@ -21,6 +21,7 @@ from dt.ui.coverage_impact import (
 from dt.ui.explorer import (
     DEFAULT_EXAMPLE_GRAPH,
     KIND_LABELS,
+    available_data_sources,
     build_cytoscape_elements,
     build_cytoscape_stylesheet,
     build_sample_suggestions_graph,
@@ -270,7 +271,6 @@ def _render_coverage(main_graph: Graph) -> None:
     st.markdown("**Matriz requisito × (partes, casos de prueba)**")
     records = format_coverage_matrix_records(report)
     if records:
-        st.dataframe(records, use_container_width=True, hide_index=True)
 
         def _style_gap_row(row: object) -> list[str]:
             hueco_val = str(getattr(row, "get", lambda *_: "")("Hueco SHACL", ""))
@@ -285,7 +285,7 @@ def _render_coverage(main_graph: Graph) -> None:
             styled = df.style.apply(_style_gap_row, axis=1)
             st.dataframe(styled, use_container_width=True, hide_index=True)
         except ImportError:
-            pass
+            st.dataframe(records, use_container_width=True, hide_index=True)
     else:
         st.info("No hay requisitos en el grafo actual.")
 
@@ -384,6 +384,13 @@ def main() -> None:
 
     url = fuseki_url()
     fuseki_ok = fuseki_is_up(url)
+    options = available_data_sources(fuseki_ok)
+    if not options:
+        st.error(
+            f"No hay origen de datos disponible: Fuseki no responde en {url} "
+            "y no existe el grafo de ejemplo local."
+        )
+        return
 
     with st.sidebar:
         st.header("Navegación")
@@ -395,9 +402,6 @@ def main() -> None:
 
         st.divider()
         st.header("Origen de datos")
-        options = ["Grafo de ejemplo (local)"]
-        if fuseki_ok:
-            options.append("Almacén Fuseki")
         source_mode = st.radio("Fuente del grafo", options=options, index=0)
         include_suggestions = st.checkbox(
             "Mostrar enlaces sugeridos por IA",
