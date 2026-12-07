@@ -12,7 +12,7 @@ Este documento fija la línea base del proyecto (alcance, plazo y esfuerzo) y re
 | :--- | :--- |
 | Alcance | MVP descrito en la arquitectura: seis objetivos específicos (OE1 a OE6), 41 tareas y los 54 requisitos de [03-requisitos.md](03-requisitos.md). Los extras de la sección 10 de la arquitectura quedan fuera |
 | Plazo | Del 5 de noviembre al 10 de diciembre de 2026 a las 17:00. Estudio y diseño hasta el 25 de noviembre y ejecución del 26 de noviembre al 10 de diciembre, en dos sprints |
-| Esfuerzo | 66,5 h en total: 31,5 h de ingeniería de sistemas y 35 h de desarrollo |
+| Esfuerzo | 63,5 h en total: 28,5 h de ingeniería de sistemas y 35 h de desarrollo |
 | Riesgo principal | La capacidad restante apenas cubre el trabajo pendiente (riesgo R1) |
 
 ## Alcance
@@ -66,15 +66,15 @@ La arquitectura (apartados 1 y 2.3) habla del 9 de diciembre como fecha de entre
 
 ## Esfuerzo
 
-La línea base de esfuerzo es de **66,5 h**: 31,5 h de ingeniería de sistemas y 35 h de desarrollo. Se compone de las horas registradas en las tareas cerradas y de la estimación de las que quedan, y el criterio para cada tipo es el de la [estimación COSYSMO](04-estimacion-cosysmo.md). Las horas de las tareas cerradas son estimaciones hechas al cerrarlas y se anotan como estimadas a posteriori. El 7 de diciembre se revisaron a la baja tres de ellas (A4, de 6 h a 4 h; A5, de 5 h a 3 h; y A10, de 10 h a 6 h), por lo que la línea base pasó de 74,5 h a 66,5 h.
+La línea base de esfuerzo es de **63,5 h**: 28,5 h de ingeniería de sistemas y 35 h de desarrollo. Se compone de las horas registradas en las tareas cerradas y de la estimación de las que quedan, y el criterio para cada tipo es el de la [estimación COSYSMO](04-estimacion-cosysmo.md). Las horas de las tareas cerradas son estimaciones hechas al cerrarlas y se anotan como estimadas a posteriori. El 7 de diciembre se revisaron a la baja tres de ellas (A4, de 6 h a 3 h; A5, de 5 h a 3 h; y A10, de 10 h a 4 h), por lo que la línea base pasó de 74,5 h a 63,5 h.
 
-La estimación COSYSMO da 95 h de ingeniería de sistemas. Las 31,5 h de la línea base son el 33 % de esa cifra. La comparación final y la calibración local se hacen, como se indica en la estimación, con las horas reales de ingeniería de sistemas al cerrar el proyecto.
+La estimación COSYSMO da 95 h de ingeniería de sistemas. Las 28,5 h de la línea base son el 30 % de esa cifra. La comparación final y la calibración local se hacen, como se indica en la estimación, con las horas reales de ingeniería de sistemas al cerrar el proyecto.
 
 ## Seguimiento a 6 de diciembre
 
 ### Avance
 
-Hay 19 de las 41 tareas cerradas, con **32,25 h** registradas: 20 h de ingeniería de sistemas y 12,25 h de desarrollo.
+Hay 19 de las 41 tareas cerradas, con **29,25 h** registradas: 17 h de ingeniería de sistemas y 12,25 h de desarrollo.
 
 | Objetivo | Tareas hechas | Pendientes |
 | :--- | :---: | :--- |
@@ -169,7 +169,7 @@ Exposición de 1 a 2: baja. De 3 a 4: media. De 6 a 9: alta.
 | R7 | La gramática de SysML v2 (D3) crece más de lo previsto, y el subconjunto del caso de estudio no se ha probado con un analizador real | 2 | 2 | 4 | Subconjunto cerrado y documentado en un ADR. El caso de estudio está escrito con ese subconjunto y D3 lo toma como referencia | Abierto |
 | R8 | La respuesta del modelo de lenguaje no es determinista o viene mal formada | 2 | 2 | 4 | JSON validado con esquema y pruebas con respuestas grabadas. Las sugerencias no entran en el grafo principal sin aprobación | Abierto |
 | R9 | Docker o Fuseki dan problemas en alguna máquina o en el CI | 2 | 2 | 4 | Versiones fijadas en Compose. Las pruebas funcionales se saltan si Fuseki no responde. Tests funcionales en el CI en B9 | En mitigación |
-| R10 | La estimación COSYSMO queda lejos del esfuerzo real: la ingeniería de sistemas de la línea base es el 33 % de las 95 h estimadas | 3 | 1 | 3 | La planificación usa las estimaciones por tarea, no la de COSYSMO. La diferencia se explica en la estimación y se calibra con las horas reales | Abierto |
+| R10 | La estimación COSYSMO queda lejos del esfuerzo real: la ingeniería de sistemas de la línea base es el 30 % de las 95 h estimadas | 3 | 1 | 3 | La planificación usa las estimaciones por tarea, no la de COSYSMO. La diferencia se explica en la estimación y se calibra con las horas reales | Abierto |
 | R11 | Cambios sin revisar llegan a `main`, que todavía no está protegida (A1) | 1 | 2 | 2 | El trabajo pasa siempre por `develop` y por PR. La protección de `main` la configura quien administra el repositorio (A1, en revisión) | En mitigación |
 | R12 | Las limitaciones visuales de Streamlit empeoran la demostración | 2 | 1 | 2 | Componente `st-cytoscape` para el grafo. Priorizar la claridad de la demo sobre el diseño | Abierto |
 
