@@ -6,7 +6,7 @@ package DronDeReparto {
 
     // Partes del modelo. El identificador va en el nombre corto.
     part <'PART-Battery'> battery;
-    part <'PART-Frame'> frame;
+    part <'PART-Frame'> airframe;
     part <'PART-Motors'> motors;
     part <'PART-FlightCtrl'> flightController;
     part <'PART-GPS'> gps;
@@ -30,9 +30,9 @@ package DronDeReparto {
     satisfy autonomia by battery;
     satisfy autonomia by motors;
     satisfy cargaMaxima by payloadBay;
-    satisfy cargaMaxima by frame;
+    satisfy cargaMaxima by airframe;
     satisfy cargaMaxima by motors;
-    satisfy pesoMaximo by frame;
+    satisfy pesoMaximo by airframe;
     satisfy pesoMaximo by battery;
     satisfy alcanceRadio by radio;
     satisfy perdidaEnlace by flightController;
