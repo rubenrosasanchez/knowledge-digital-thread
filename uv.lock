@@ -190,6 +190,7 @@ dependencies = [
     { name = "rdflib" },
     { name = "reqif" },
     { name = "sparqlwrapper" },
+    { name = "st-cytoscape" },
     { name = "streamlit" },
     { name = "typer" },
     { name = "xmlschema" },
@@ -218,6 +219,7 @@ requires-dist = [
     { name = "rdflib", specifier = ">=7.1" },
     { name = "reqif", specifier = ">=0.1.1" },
     { name = "sparqlwrapper", specifier = ">=2.0.0" },
+    { name = "st-cytoscape", specifier = ">=0.0.5" },
     { name = "streamlit", specifier = ">=1.68" },
     { name = "typer", specifier = ">=0.15" },
     { name = "xmlschema", specifier = ">=4.3.2" },
@@ -1107,6 +1109,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/4e/cc/453752fffa759ef41a3ceadb3f167e13dae1a74c1db057d9f6a7affa9240/SPARQLWrapper-2.0.0.tar.gz", hash = "sha256:3fed3ebcc77617a4a74d2644b86fd88e0f32e7f7003ac7b2b334c026201731f1", size = 98429, upload-time = "2022-03-13T23:14:00.671Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/31/89/176e3db96e31e795d7dfd91dd67749d3d1f0316bb30c6931a6140e1a0477/SPARQLWrapper-2.0.0-py3-none-any.whl", hash = "sha256:c99a7204fff676ee28e6acef327dc1ff8451c6f7217dcd8d49e8872f324a8a20", size = 28620, upload-time = "2022-03-13T23:13:58.969Z" },
+]
+
+[[package]]
+name = "st-cytoscape"
+version = "0.0.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "streamlit" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5d/d0/5f53957e76a1128ca5b013045bdf9ab7cab28c54c937b9f5e98ce15139c0/st-cytoscape-0.0.5.tar.gz", hash = "sha256:a6174106ee99c44f80813ef099f7311f7aefbff582b19d6427ddf2f9644b2344", size = 1585193, upload-time = "2023-03-10T18:11:56.383Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6f/02/47bb632c58b82891a3170ce00c82699d95e0b4a245077eb1207525113938/st_cytoscape-0.0.5-py3-none-any.whl", hash = "sha256:6703b2c7792a1409752440f2877ab7517f7b4eeb3a1f845157eb74d462b02a2d", size = 2622979, upload-time = "2023-03-10T18:11:52.493Z" },
 ]
 
 [[package]]
