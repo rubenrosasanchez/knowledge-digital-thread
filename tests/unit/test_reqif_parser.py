@@ -311,9 +311,7 @@ ERRORES = {
 }
 
 
-# Sin marcador req: el RF-04 pide un fichero mal formado de cada formato (ReqIF, SysML v2 y
-# Gherkin) y esta prueba solo cubre ReqIF. Se marcará con @pytest.mark.req("RF-04") cuando
-# estén también los parsers de SysML v2 y de Gherkin (D3 y D4).
+@pytest.mark.req("RF-04")
 @pytest.mark.parametrize(("texto", "esperada", "motivo"), ERRORES.values(), ids=ERRORES.keys())
 def test_los_errores_indican_fichero_linea_y_motivo(texto, esperada, motivo):
     with pytest.raises(ReqifParseError) as error:
