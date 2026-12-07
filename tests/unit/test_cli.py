@@ -37,13 +37,12 @@ def test_el_ejecutable_dt_es_la_aplicacion_de_typer():
 
 @pytest.mark.parametrize("orden", ORDENES)
 def test_cada_orden_tiene_ayuda(dt, orden):
-    resultado = dt(orden, "--help")
-    assert resultado.exit_code == 0
-    assert f"dt {orden}" in resultado.stdout
+    assert dt(orden, "--help").exit_code == 0
+    assert f"Usage: dt {orden}" in dt.ayuda(orden, "--help")
 
 
 def test_sin_orden_se_muestra_la_ayuda_con_todas_las_ordenes(dt):
-    salida = dt().output
+    salida = dt.ayuda()
     assert "Usage: dt" in salida
     assert all(orden in salida for orden in ORDENES)
 

@@ -21,6 +21,7 @@ REPOSITORIO = Path(__file__).resolve().parents[1]
 DATA = REPOSITORIO / "data"
 VERSIONES = ("sin-defectos", "con-defectos")
 
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _ID = re.compile(r"\b(?:REQ|PART|TC)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
 _COBERTURA = re.compile(
     r"(\d+) requisitos?; satisfechos (\d+) \(([\d.]+) %\) y verificados (\d+) \(([\d.]+) %\)"
@@ -87,6 +88,14 @@ class Cli:
 
     def __call__(self, *argumentos: object) -> Result:
         return self._runner.invoke(app, [str(argumento) for argumento in argumentos])
+
+    def ayuda(self, *argumentos: object) -> str:
+        """Salida de una orden que muestra la ayuda, sin los códigos de estilo de la terminal.
+
+        Typer dibuja la ayuda con Rich, que en GitHub Actions (``GITHUB_ACTIONS``) o con
+        ``FORCE_COLOR`` escribe secuencias ANSI aunque la salida no sea una terminal.
+        """
+        return _ANSI.sub("", self(*argumentos).output)
 
     def ok(self, *argumentos: object) -> str:
         """Ejecuta la orden, comprueba que termina con 0 y devuelve su salida estándar."""
