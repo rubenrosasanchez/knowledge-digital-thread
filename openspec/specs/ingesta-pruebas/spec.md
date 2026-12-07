@@ -1,4 +1,4 @@
-# ingesta_pruebas Specification
+# ingesta-pruebas Specification
 
 ## Purpose
 
