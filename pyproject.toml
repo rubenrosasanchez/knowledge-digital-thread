@@ -21,6 +21,9 @@ dependencies = [
     "xmlschema>=4.3.2",
 ]
 
+[project.scripts]
+dt = "dt.cli:app"
+
 [dependency-groups]
 dev = [
     "pytest>=8.3",
