@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "gherkin-official>=43.1.0",
+    "github-copilot-sdk>=1.0.35",
     "httpx>=0.28",
     "jsonschema>=4.23",
     "lark>=1.2",

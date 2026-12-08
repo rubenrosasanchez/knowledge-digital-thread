@@ -24,6 +24,23 @@ uv run dt impact PART-Battery         # artefactos afectados por un cambio (Q5)
 
 `uv run dt validate data/sin-defectos` valida unos ficheros sin Fuseki. La URL de Fuseki se toma de `FUSEKI_URL` (por defecto `http://localhost:3030`) o de `--fuseki`, y `uv run dt ORDEN --help` explica cada orden.
 
+## Configuración de la IA
+
+Las sugerencias de enlaces usan el GitHub Copilot SDK y se configuran solo con variables de entorno. Nada de esto se guarda en el repositorio.
+
+| Variable | Obligatoria | Qué es |
+|---|---|---|
+| `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` o `GITHUB_TOKEN` | No | Token de GitHub con acceso a Copilot. Se usa la primera que tenga un token válido. Valen `gho_`, `ghu_` y `github_pat_` con el permiso "Copilot Requests"; los clásicos `ghp_` se ignoran. |
+| `DT_COPILOT_MODEL` | No | Modelo que se pide al SDK. Sin ella se usa el modelo por defecto del SDK. |
+
+Sin token se cargan las sugerencias precalculadas de `data/suggestions.ttl`. Para regenerarlas con tu sesión de `gh`:
+
+```bash
+GH_TOKEN=$(gh auth token) uv run python -m dt.linking.generate
+```
+
+En PowerShell: `$env:GH_TOKEN = (gh auth token); uv run python -m dt.linking.generate`. Al arrancar, el log indica de qué variable sale el token y qué modelo se usa, sin mostrar el token.
+
 ## Documentación
 
 - [Planteamiento del problema](docs/00-planteamiento.md)
