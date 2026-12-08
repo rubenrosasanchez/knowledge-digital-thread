@@ -1,24 +1,44 @@
-"""Pruebas de la línea de comandos (D7) con un almacén en memoria en lugar de Fuseki.
+"""Pruebas de la línea de comandos (D7 y E4) con un almacén en memoria en lugar de Fuseki.
 
 ``dt.cli.open_store`` se sustituye por un ``MemoryStore``, así que las órdenes recorren el mismo
 código que con Fuseki salvo el cliente HTTP. Las pruebas contra un Fuseki real están en
 ``tests/functional/test_cli_fuseki.py``.
+
+Ninguna prueba llama al servicio de IA (RNF-06): se quitan los tokens del entorno y, en las de
+``dt suggest`` con credenciales, ``dt.core.CopilotLinkSuggester`` se cambia por uno con una
+función ``ask`` que devuelve respuestas grabadas.
 """
 
+import csv
+import json
+import re
 import shutil
 from contextlib import nullcontext
 from importlib.metadata import entry_points
+from pathlib import Path
 
 import pytest
+from rdflib import RDF, Graph, Literal
+from rdflib.compare import isomorphic
 
-from dt import cli
+from dt import cli, core
 from dt.core import MemoryStore
-from dt.store.client import MAIN_GRAPH
+from dt.linking import CopilotLinkSuggester, load_precomputed
+from dt.linking.copilot import MODEL_ENV_VAR, TOKEN_ENV_VARS
+from dt.mapping import DT
+from dt.store.client import MAIN_GRAPH, SUGGESTIONS_GRAPH
 
 VERSIONES = ("sin-defectos", "con-defectos")
-ORDENES = ("ingest", "validate", "trace", "impact")
+ORDENES = ("ingest", "validate", "trace", "impact", "suggest")
 # Un puerto en el que no escucha nada: la conexión se rechaza enseguida.
 SIN_FUSEKI = "http://127.0.0.1:9"
+
+
+@pytest.fixture(autouse=True)
+def sin_credenciales(monkeypatch):
+    """Sin token del Copilot SDK en el entorno, para no llamar nunca al servicio de IA."""
+    for nombre in (*TOKEN_ENV_VARS, MODEL_ENV_VAR):
+        monkeypatch.delenv(nombre, raising=False)
 
 
 @pytest.fixture
@@ -291,7 +311,13 @@ def test_validate_de_ficheros_avisa_de_las_referencias_rotas(dt, monkeypatch):
 
 @pytest.mark.parametrize(
     "argumentos",
-    [["ingest", "data/sin-defectos"], ["validate"], ["trace", "REQ-001"], ["impact", "REQ-001"]],
+    [
+        ["ingest", "data/sin-defectos"],
+        ["validate"],
+        ["trace", "REQ-001"],
+        ["impact", "REQ-001"],
+        ["suggest"],
+    ],
     ids=ORDENES,
 )
 def test_sin_fuseki_cada_orden_lo_dice_y_termina_con_error(dt, monkeypatch, argumentos):
@@ -302,3 +328,170 @@ def test_sin_fuseki_cada_orden_lo_dice_y_termina_con_error(dt, monkeypatch, argu
     assert resultado.exit_code == 1
     assert resultado.stderr.startswith("Error: ")
     assert SIN_FUSEKI in resultado.stderr
+
+
+# --- suggest ----------------------------------------------------------------------------
+
+AVISO_SIN_CREDENCIALES = "Sugerencias precalculadas, sin credenciales"
+PRECALCULADAS = Path(__file__).resolve().parents[2] / "data" / "suggestions.ttl"
+
+
+@pytest.fixture
+def con_defectos(dt, almacen) -> MemoryStore:
+    """El almacén en memoria con la versión con defectos ya cargada en main."""
+    dt.ok("ingest", "data/con-defectos")
+    return almacen
+
+
+def respuestas_implicitas(dt) -> dict[str, str]:
+    """Respuesta grabada por requisito con los enlaces implícitos de ``ground-truth.csv``."""
+    por_requisito: dict[str, list[dict]] = {}
+    with (dt.repositorio / "data" / "ground-truth.csv").open(encoding="utf-8") as fichero:
+        for fila in csv.DictReader(fichero):
+            if fila["implicito_con_defectos"] != "si":
+                continue
+            requisito = fila["origen"] if fila["origen"].startswith("REQ-") else fila["destino"]
+            por_requisito.setdefault(requisito, []).append(
+                {
+                    "source": fila["origen"],
+                    "relation": fila["relacion"],
+                    "target": fila["destino"],
+                    "confidence": 0.9,
+                    "rationale": "Enlace implícito del caso de estudio.",
+                }
+            )
+    return {req: json.dumps({"suggestions": s}) for req, s in por_requisito.items()}
+
+
+def modelo_grabado(monkeypatch, respuestas: dict[str, str] | None) -> None:
+    """Sustituye la llamada al Copilot SDK. Con ``None`` todas las llamadas fallan."""
+
+    def ask(prompts):
+        if respuestas is None:
+            return [None] * len(prompts)
+        requisitos = [re.search(r"^Requisito: (\S+)", p, re.MULTILINE).group(1) for p in prompts]
+        return [respuestas.get(r, '{"suggestions": []}') for r in requisitos]
+
+    monkeypatch.setattr(
+        core, "CopilotLinkSuggester", lambda ajustes: CopilotLinkSuggester(ajustes, ask=ask)
+    )
+
+
+def sugeridas(grafo: Graph) -> set:
+    return set(grafo.subjects(RDF.type, DT.SuggestedLink))
+
+
+@pytest.mark.req("RF-15", "RF-14", "RNF-06")
+def test_suggest_sin_credenciales_carga_las_precalculadas_y_lo_dice(dt, con_defectos):
+    main_antes = con_defectos.get_graph(MAIN_GRAPH)
+
+    salida = dt.ok("suggest")
+
+    assert salida.splitlines()[0].startswith(AVISO_SIN_CREDENCIALES)
+    assert "data/suggestions.ttl" in salida.splitlines()[0]
+    grafo = con_defectos.get_graph(SUGGESTIONS_GRAPH)
+    assert isomorphic(grafo, load_precomputed(PRECALCULADAS))
+    assert set(grafo.objects(None, DT.status)) == {Literal("pending")}
+    assert f"({len(sugeridas(grafo))} sugerencias pendientes)" in salida
+    assert isomorphic(con_defectos.get_graph(MAIN_GRAPH), main_antes)
+
+
+@pytest.mark.req("RF-15", "RNF-06")
+def test_suggest_sin_credenciales_no_llama_al_modelo_ni_lee_las_rutas(
+    dt, con_defectos, monkeypatch
+):
+    def no_llamar(*_args, **_kwargs):
+        raise AssertionError("sin credenciales no se debe llamar al Copilot SDK")
+
+    monkeypatch.setattr(core, "CopilotLinkSuggester", no_llamar)
+    monkeypatch.setattr(core, "read_sources", no_llamar)
+
+    assert dt.ok("suggest").startswith(AVISO_SIN_CREDENCIALES)
+
+
+@pytest.mark.req("RNF-03", "RF-15")
+def test_suggest_con_token_clasico_avisa_y_usa_las_precalculadas(dt, con_defectos, monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "ghp_clasico")
+
+    resultado = dt("suggest")
+
+    assert resultado.exit_code == 0
+    assert resultado.stdout.startswith(AVISO_SIN_CREDENCIALES)
+    assert "Aviso: El token de GITHUB_TOKEN es clásico (ghp_)" in resultado.stderr
+    assert "ghp_clasico" not in resultado.output
+
+
+@pytest.mark.req("RF-12", "RF-14", "RNF-03", "RNF-06")
+def test_suggest_con_credenciales_genera_en_vivo_y_solo_cambia_suggestions(
+    dt, con_defectos, monkeypatch
+):
+    monkeypatch.setenv("GH_TOKEN", "gho_secreto")
+    monkeypatch.setenv(MODEL_ENV_VAR, "modelo-de-prueba")
+    modelo_grabado(monkeypatch, respuestas_implicitas(dt))
+    main_antes = con_defectos.get_graph(MAIN_GRAPH)
+
+    resultado = dt("suggest", "data/con-defectos")
+
+    assert resultado.exit_code == 0, resultado.output
+    primera = resultado.stdout.splitlines()[0]
+    assert primera == "Sugerencias generadas en vivo con el Copilot SDK (modelo: modelo-de-prueba)."
+    assert "Sugerencias: 9 (" in resultado.stdout
+    assert "gho_secreto" not in resultado.output
+    grafo = con_defectos.get_graph(SUGGESTIONS_GRAPH)
+    assert len(sugeridas(grafo)) == 9
+    assert set(grafo.objects(None, DT.status)) == {Literal("pending")}
+    assert isomorphic(con_defectos.get_graph(MAIN_GRAPH), main_antes)
+
+
+@pytest.mark.req("RF-12", "RNF-06")
+def test_suggest_con_credenciales_y_sin_rutas_usa_la_version_con_defectos(
+    dt, con_defectos, monkeypatch
+):
+    monkeypatch.setenv("COPILOT_GITHUB_TOKEN", "github_pat_x")
+    modelo_grabado(monkeypatch, respuestas_implicitas(dt))
+
+    salida = dt.ok("suggest")
+
+    assert "modelo: el predeterminado del SDK" in salida.splitlines()[0]
+    assert len(sugeridas(con_defectos.get_graph(SUGGESTIONS_GRAPH))) == 9
+
+
+@pytest.mark.req("RF-15", "RNF-06")
+def test_suggest_si_el_modelo_no_esta_disponible_avisa_y_usa_las_precalculadas(
+    dt, con_defectos, monkeypatch
+):
+    monkeypatch.setenv("GH_TOKEN", "gho_x")
+    modelo_grabado(monkeypatch, None)
+
+    resultado = dt("suggest")
+
+    assert resultado.exit_code == 0, resultado.output
+    assert resultado.stdout.startswith(
+        "Sugerencias precalculadas: hay credenciales, pero el Copilot SDK no está disponible"
+    )
+    assert "Fallaron todas las llamadas al Copilot SDK" in resultado.stderr
+    assert isomorphic(con_defectos.get_graph(SUGGESTIONS_GRAPH), load_precomputed(PRECALCULADAS))
+
+
+@pytest.mark.req("RF-15")
+def test_suggest_con_otro_fichero_de_precalculadas(dt, con_defectos, tmp_path):
+    fichero = tmp_path / "otras.ttl"
+    fichero.write_text(PRECALCULADAS.read_text(encoding="utf-8"), encoding="utf-8")
+
+    salida = dt.ok("suggest", "--precalculadas", fichero)
+
+    assert fichero.as_posix() in salida.splitlines()[0]
+
+
+@pytest.mark.req("RF-15")
+def test_suggest_sin_fichero_de_precalculadas_falla_y_no_toca_suggestions(
+    dt, con_defectos, tmp_path
+):
+    dt.ok("suggest")
+    antes = con_defectos.get_graph(SUGGESTIONS_GRAPH)
+
+    resultado = dt("suggest", "--precalculadas", tmp_path / "no-existe.ttl")
+
+    assert resultado.exit_code == 1
+    assert resultado.stderr.startswith("Error: No hay sugerencias precalculadas")
+    assert isomorphic(con_defectos.get_graph(SUGGESTIONS_GRAPH), antes)
