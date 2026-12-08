@@ -1,10 +1,14 @@
 site_name: Digital Thread
 site_description: Digital Thread para la Ingeniería de Sistemas basado en grafos de conocimiento
+# Dirección en GitHub Pages, donde la publica .github/workflows/docs.yml en cada push a main (RNF-09).
+site_url: https://rubenrosasanchez.github.io/knowledge-digital-thread/
 repo_url: https://github.com/rubenrosasanchez/knowledge-digital-thread
 repo_name: knowledge-digital-thread
 edit_uri: edit/develop/docs/
 docs_dir: docs
 strict: true
+# Pie de página con el commit del que sale la documentación publicada; en local queda vacío.
+copyright: !ENV [DT_DOCS_FOOTER, ""]
 
 theme:
   name: material

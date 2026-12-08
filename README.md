@@ -2,6 +2,8 @@
 
 Construcción de un Digital Thread para la Ingeniería de Sistemas basado en Tecnologías de Grafos.
 
+**Documentación publicada:** https://rubenrosasanchez.github.io/knowledge-digital-thread/
+
 ## Hipótesis
 
 Si tenemos mejor visibilidad sobre las relaciones entre componentes entonces tendremos menos errores y retrasos en el desarrollo del sistema respecto a cómo se hace actualmente.
@@ -44,6 +46,23 @@ docker cp dt-docs:/tmp/site site && docker rm dt-docs
 docker compose run --rm app dt ingest data/con-defectos
 docker compose run --rm app dt validate
 docker compose run --rm app dt suggest
+```
+
+## Versiones e imágenes Docker
+
+Cada etiqueta `v*` es una versión. El workflow «Release» (`.github/workflows/release.yml`) ejecuta antes el CI completo y, si pasa, publica en GHCR las imágenes del sistema con la etiqueta como versión (y como `latest`) y crea la *release* en GitHub (RNF-10):
+
+```bash
+git switch main && git pull
+git tag -a v0.2.0 -m "Versión 0.2.0"
+git push origin v0.2.0
+```
+
+Las imágenes publicadas se descargan sin construir nada:
+
+```bash
+docker pull ghcr.io/rubenrosasanchez/knowledge-digital-thread/app:v0.2.0
+docker pull ghcr.io/rubenrosasanchez/knowledge-digital-thread/fuseki:v0.2.0
 ```
 
 ## Línea de comandos
@@ -127,4 +146,4 @@ En PowerShell: `$env:GH_TOKEN = (gh auth token); uv run python -m dt.linking.gen
 - [Arquitectura y alcance](docs/01-arquitectura.md)
 - [Plan de trabajo](docs/02-plan-de-trabajo.md)
 
-La documentación se publicará como página web con MkDocs. El enlace a la página se añadirá aquí cuando esté disponible.
+La documentación completa, con la matriz de trazabilidad y la VCRM generadas, está publicada en **https://rubenrosasanchez.github.io/knowledge-digital-thread/**. El workflow «Documentación» (`.github/workflows/docs.yml`) la vuelve a generar y publicar en GitHub Pages en cada push a `main` (RNF-09). Antes ejecuta todas las pruebas, también las funcionales, para que la VCRM muestre el estado real de cada requisito. El pie de cada página indica el commit del que sale.

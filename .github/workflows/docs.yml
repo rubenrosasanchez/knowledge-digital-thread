@@ -1,0 +1,90 @@
+# RNF-09: cada push a main publica en GitHub Pages la documentación generada con el contenido de ese
+# commit, con las matrices de trazabilidad y la VCRM al día. Requiere activar Pages una vez en el
+# repositorio: Settings → Pages → Build and deployment → Source: GitHub Actions.
+name: Documentación
+
+on:
+  push:
+    branches: [main]
+  # Para publicar a mano (desde main: el entorno github-pages solo admite esa rama).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Una sola publicación a la vez y sin cancelar la que esté en curso, como recomienda GitHub Pages.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Construir la documentación
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # configure-pages consulta la API de Pages: se le dan los permisos que usa el ejemplo de GitHub
+    # para Pages. La publicación tiene los suyos en el job deploy.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    env:
+      # Con Fuseki caído las pruebas funcionales fallan en lugar de saltarse sin avisar.
+      DT_REQUIRE_FUSEKI: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependencias
+        run: uv sync --locked
+
+      # Falla aquí, con un mensaje claro, si Pages no está activado con la fuente GitHub Actions.
+      - name: Comprobar GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Arrancar Fuseki (Docker Compose)
+        run: |
+          docker compose up -d --build --wait fuseki
+          docker compose run --rm fuseki-init
+
+      # Todas las pruebas, también las funcionales, para que la VCRM publicada muestre el estado real
+      # de cada requisito. Si alguna falla se publica igual y la VCRM lo refleja como «No verificado»:
+      # quien bloquea los cambios es el CI, no este workflow.
+      - name: Pruebas (estado de la VCRM)
+        continue-on-error: true
+        run: uv run pytest --junitxml=junit.xml
+
+      - name: Detener Fuseki
+        if: always()
+        run: docker compose down --volumes
+
+      - name: Construir con MkDocs
+        run: |
+          fecha=$(git log -1 --format=%cs)
+          enlace="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"
+          export DT_DOCS_FOOTER="Generada a partir del commit <a href=\"${enlace}\">${GITHUB_SHA::7}</a> (${fecha})"
+          uv run --locked --group docs mkdocs build --strict
+
+      - name: Subir el sitio
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Publicar en GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v5
