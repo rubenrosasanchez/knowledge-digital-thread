@@ -28,7 +28,7 @@ make all
 | Fuseki | http://localhost:3030 |
 | Documentación | `site/index.html` |
 
-Cada paso es también un objetivo (`make build`, `up`, `lint`, `test`, `docs` y `load`); `make help` los lista. `make load CASO=sin-defectos` carga la otra versión, `make down` detiene los servicios y `make clean` borra además los datos de Fuseki y `site/`. Con podman, el Makefile funciona igual si `docker compose` usa el socket de podman (`systemctl --user enable --now podman.socket`).
+Cada paso es también un objetivo (`make build`, `up`, `lint`, `test`, `docs` y `load`); `make help` los lista. `make load CASO=sin-defectos` carga la otra versión, `make down` detiene los servicios y `make clean` borra además los datos de Fuseki y `site/`. Con podman, el Makefile funciona igual si `docker compose` usa el socket de podman (`systemctl --user enable --now podman.socket`). El CI ejecuta `make all` en cada cambio, en el job «Despliegue con make all (RNF-04)», y comprueba que Fuseki y la interfaz responden y que el caso de estudio está cargado.
 
 Sin `make`, la misma secuencia con Docker Compose es:
 
