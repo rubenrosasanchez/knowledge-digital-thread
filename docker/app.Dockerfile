@@ -26,6 +26,7 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY src ./src
 COPY .streamlit ./.streamlit
 COPY shapes ./shapes
+# Caso de estudio y sugerencias precalculadas, para dt suggest dentro del contenedor (E4).
 COPY data ./data
 RUN uv sync --locked --no-dev \
     && useradd --system --uid 10001 --home-dir /app dt

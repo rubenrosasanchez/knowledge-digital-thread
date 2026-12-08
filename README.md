@@ -55,6 +55,7 @@ uv run dt ingest data/con-defectos    # lee ReqIF, SysML v2 y Gherkin y reemplaz
 uv run dt validate                    # huecos de trazabilidad (SHACL), cobertura (Q6) y Q3
 uv run dt trace REQ-001               # cadena de un requisito (Q1) o de una parte (Q2 y Q4)
 uv run dt impact PART-Battery         # artefactos afectados por un cambio (Q5)
+uv run dt suggest                     # sugerencias de enlaces con IA en el grafo suggestions
 ```
 
 `uv run dt validate data/sin-defectos` valida unos ficheros sin Fuseki. La URL de Fuseki se toma de `FUSEKI_URL` (por defecto `http://localhost:3030`) o de `--fuseki`, y `uv run dt ORDEN --help` explica cada orden.
@@ -78,7 +79,25 @@ Las sugerencias de enlaces usan el GitHub Copilot SDK y se configuran solo con v
 | `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` o `GITHUB_TOKEN` | No | Token de GitHub con acceso a Copilot. Se usa la primera que tenga un token válido. Valen `gho_`, `ghu_` y `github_pat_` con el permiso "Copilot Requests"; los clásicos `ghp_` se ignoran. |
 | `DT_COPILOT_MODEL` | No | Modelo que se pide al SDK. Sin ella se usa el modelo por defecto del SDK. |
 
-Sin token se cargan las sugerencias precalculadas de `data/suggestions.ttl`. Para regenerarlas con tu sesión de `gh`:
+`uv run dt suggest` publica las sugerencias en el grafo `suggestions`, nunca en `main`, y la primera línea de la salida dice el modo. Con token las genera en vivo. Sin token carga `data/suggestions.ttl` y lo indica: «Sugerencias precalculadas, sin credenciales».
+
+### Conseguir y configurar el token
+
+El token se lee de una variable de entorno, no de la sesión de `gh`, que dentro de Docker no existe. Se puede obtener de dos formas:
+
+- Con GitHub CLI, si tu cuenta tiene Copilot: `gh auth token` da un token `gho_`.
+- Con un token de acceso personal *fine-grained* (`github_pat_`) con el permiso "Copilot Requests".
+
+En PowerShell: `$env:COPILOT_GITHUB_TOKEN = (gh auth token); uv run dt suggest`. Con Docker Compose, el servicio `app` recibe estas variables del entorno de quien lo arranca.
+
+### Errores típicos
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| `Aviso: El token de … es clásico (ghp_) y el Copilot SDK no lo admite; se ignora.` y se usan las precalculadas | Token clásico | Usa `gh auth token` o un token *fine-grained* con "Copilot Requests". |
+| `Aviso: Llamada al Copilot SDK fallida: …` y «el Copilot SDK no está disponible» | El modelo de `DT_COPILOT_MODEL` no existe o tu plan de Copilot no lo incluye | Quita `DT_COPILOT_MODEL` para usar el predeterminado o elige un modelo disponible en tu plan. |
+
+### Regenerar las sugerencias precalculadas
 
 ```bash
 GH_TOKEN=$(gh auth token) uv run python -m dt.linking.generate
