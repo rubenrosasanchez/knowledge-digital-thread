@@ -40,6 +40,10 @@ services:
     container_name: dt-app
     environment:
       FUSEKI_URL: http://fuseki:3030
+      COPILOT_GITHUB_TOKEN: ${COPILOT_GITHUB_TOKEN:-}
+      GH_TOKEN: ${GH_TOKEN:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      DT_COPILOT_MODEL: ${DT_COPILOT_MODEL:-}
     ports:
       - "127.0.0.1:8501:8501"
     depends_on:

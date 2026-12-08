@@ -8,6 +8,8 @@
   (Q3) del grafo ``main`` o, si se indican rutas, de esos ficheros, sin cargarlos (RF-24, RF-41).
 - ``dt trace ID``: cadena de un requisito (Q1) o de una parte (Q2 y Q4).
 - ``dt impact ID``: artefactos afectados por un cambio (Q5).
+- ``dt suggest [RUTAS…]``: sugerencias de enlaces con el Copilot SDK o, sin credenciales, las
+  precalculadas de ``data/suggestions.ttl``, publicadas en el grafo ``suggestions`` (E4, RF-15).
 
 Con ``trace``, ``impact`` y ``validate`` se obtienen las seis consultas (RF-32).
 
@@ -31,7 +33,7 @@ import typer
 
 from dt import core
 from dt.model import ArtifactKind, InvalidIdentifierError, kind_of
-from dt.store.client import MAIN_GRAPH, FusekiClient, FusekiError
+from dt.store.client import MAIN_GRAPH, SUGGESTIONS_GRAPH, FusekiClient, FusekiError
 from dt.store.health import DEFAULT_FUSEKI_URL
 
 # La resolución de enlaces registra sus avisos en el log; aquí se escriben con el resto de la
@@ -52,6 +54,7 @@ _EXPECTED_ERRORS = (
     *core.PARSE_ERRORS,
     core.IngestError,
     core.ArtifactNotFoundError,
+    core.SuggestionsUnavailableError,
     FusekiError,
     OSError,
 )
@@ -115,6 +118,29 @@ def _reported_errors() -> Iterator[None]:
         yield
     except _EXPECTED_ERRORS as error:
         _fail(str(error))
+
+
+class _WarningsToStderr(logging.Handler):
+    """Escribe los avisos del log de ``dt`` por la salida de error, como el resto de avisos."""
+
+    def emit(self, record: logging.LogRecord) -> None:
+        typer.echo(f"Aviso: {record.getMessage()}", err=True)
+
+
+@contextmanager
+def _logged_warnings() -> Iterator[None]:
+    """Muestra los avisos que registran los módulos de ``dt`` mientras dura el bloque.
+
+    Así se ven el token clásico ignorado, las llamadas al modelo que fallan (por ejemplo, un
+    modelo no disponible) y el paso a las sugerencias precalculadas.
+    """
+    handler = _WarningsToStderr(logging.WARNING)
+    logger = logging.getLogger("dt")
+    logger.addHandler(handler)
+    try:
+        yield
+    finally:
+        logger.removeHandler(handler)
 
 
 def _fail(message: str) -> NoReturn:
@@ -321,6 +347,67 @@ def impact(
         (ArtifactKind.TEST_CASE, "Casos de prueba", "ninguno"),
     ):
         typer.echo(f"  {label}: {_ids(result.affected_of(kind), empty)}")
+
+
+@app.command()
+def suggest(
+    paths: Annotated[
+        list[Path] | None,
+        typer.Argument(
+            metavar="RUTAS",
+            exists=True,
+            show_default=False,
+            help="Ficheros o carpetas del caso de estudio para los que pedir sugerencias. Por "
+            "defecto, data/con-defectos. Sin credenciales no se leen.",
+        ),
+    ] = None,
+    precomputed: Annotated[
+        Path | None,
+        typer.Option(
+            "--precalculadas",
+            dir_okay=False,
+            show_default=False,
+            help="Fichero Turtle con las sugerencias precalculadas que se cargan sin "
+            "credenciales. Por defecto, data/suggestions.ttl en la raíz del repositorio.",
+        ),
+    ] = None,
+    base: BaseOption = None,
+    fuseki: FusekiOption = DEFAULT_FUSEKI_URL,
+) -> None:
+    """Sugiere con IA los enlaces que faltan y los publica en el grafo suggestions.
+
+    Con un token del Copilot SDK en COPILOT_GITHUB_TOKEN, GH_TOKEN o GITHUB_TOKEN, las genera en
+    vivo. Sin token, o si el SDK no está disponible, carga las sugerencias precalculadas. En los
+    dos casos la primera línea dice el modo. Las sugerencias quedan pendientes de revisión: el
+    grafo main no cambia.
+    """
+    with _reported_errors(), _logged_warnings(), open_store(fuseki) as store:
+        result = core.suggest(store, paths, base, precomputed=precomputed)
+    typer.echo(result.notice)
+    _show_suggestions(result.suggestions)
+    count = _amount(len(result.suggestions), "sugerencia pendiente", "sugerencias pendientes")
+    typer.echo(
+        f"Grafo <{SUGGESTIONS_GRAPH}> cargado en {fuseki} ({count}). El grafo main no cambia."
+    )
+
+
+def _show_suggestions(suggestions: tuple[core.Suggestion, ...]) -> None:
+    by_relation: dict[str, int] = {}
+    for suggestion in suggestions:
+        by_relation[suggestion.relation] = by_relation.get(suggestion.relation, 0) + 1
+    detail = ", ".join(f"{count} {name}" for name, count in sorted(by_relation.items()))
+    typer.echo(f"Sugerencias: {len(suggestions)}{f' ({detail})' if detail else ''}.")
+    if not suggestions:
+        return
+    source_width = max(len(suggestion.source) for suggestion in suggestions)
+    relation_width = max(len(suggestion.relation) for suggestion in suggestions)
+    target_width = max(len(suggestion.target) for suggestion in suggestions)
+    for suggestion in suggestions:
+        typer.echo(
+            f"  {suggestion.source:<{source_width}}  {suggestion.relation:<{relation_width}}  "
+            f"{suggestion.target:<{target_width}}  {suggestion.confidence:.2f}  "
+            f"{suggestion.rationale}"
+        )
 
 
 if __name__ == "__main__":
