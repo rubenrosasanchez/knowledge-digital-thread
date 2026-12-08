@@ -13,20 +13,11 @@ import pytest
 from rdflib import Graph, Literal, Namespace
 
 from dt.store.client import FusekiClient, FusekiError
-from dt.store.health import fuseki_is_up, fuseki_url
 
 pytestmark = pytest.mark.functional
 
 GRAFO_EJEMPLO = Path(__file__).parents[1] / "fixtures" / "grafo-ejemplo.ttl"
 EX = Namespace("urn:dt:test:")
-
-
-@pytest.fixture
-def fuseki() -> Iterator[FusekiClient]:
-    if not fuseki_is_up(fuseki_url()):
-        pytest.skip(f"Fuseki no responde en {fuseki_url()}")
-    with FusekiClient() as client:
-        yield client
 
 
 @pytest.fixture

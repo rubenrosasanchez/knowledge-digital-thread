@@ -78,3 +78,45 @@ jobs:
             junit.xml
             site/
           if-no-files-found: ignore
+
+  functional:
+    name: Tests funcionales (Fuseki)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Con Fuseki caído las pruebas fallan en lugar de saltarse sin avisar.
+      DT_REQUIRE_FUSEKI: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependencias
+        run: uv sync --locked
+
+      - name: Arrancar Fuseki (Docker Compose)
+        run: |
+          docker compose up -d --build --wait fuseki
+          docker compose run --rm fuseki-init
+
+      - name: Tests funcionales
+        run: uv run pytest -m functional --junitxml=junit-functional.xml
+
+      - name: Registro de Fuseki
+        if: failure()
+        run: docker compose logs fuseki
+
+      - name: Detener Fuseki
+        if: always()
+        run: docker compose down --volumes
+
+      - name: Publicar informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-funcionales
+          path: junit-functional.xml
+          if-no-files-found: ignore
