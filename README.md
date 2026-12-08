@@ -43,6 +43,7 @@ docker compose run --no-deps --name dt-docs -e DT_DOCS_OFFLINE=true tools mkdocs
 docker cp dt-docs:/tmp/site site && docker rm dt-docs
 docker compose run --rm app dt ingest data/con-defectos
 docker compose run --rm app dt validate
+docker compose run --rm app dt suggest
 ```
 
 ## Línea de comandos
