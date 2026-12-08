@@ -14,7 +14,7 @@
 ## 3. Integración
 
 - [x] 3.1 Exportar `resolve_explicit_links`, `ResolvedLinks`, `BrokenReference` y `DuplicateIdentifier` desde `dt.linking` y marcar los tests con `@pytest.mark.req("RF-08", "RF-09", "RF-10", "RF-11")`
-- [ ] 3.2 Verificar que `uv run pytest`, `uv run ruff check src tests`, `uv run ruff format --check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
+- [x] 3.2 Verificar que `uv run pytest`, `uv run ruff check src tests`, `uv run ruff format --check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
 
 ## Workflow follow-up
 
