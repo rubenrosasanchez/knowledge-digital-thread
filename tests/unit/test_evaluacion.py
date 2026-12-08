@@ -444,6 +444,17 @@ def test_pasar_el_tope_de_600_s_cuenta_como_error_con_ese_tiempo():
     assert max(r.tiempo_s for r in resultado.registros) == 600
 
 
+def test_el_tope_es_estricto_600_s_exactos_no_lo_superan():
+    # "Si se supera": con 600 s justos una respuesta acertada sigue siendo un acierto.
+    exacto = session.leer_hoja(hoja({**TIEMPOS, ("P2", "PG2"): 600}))
+    fila = next(r for r in exacto if (r.persona, r.pregunta) == ("P2", "PG2"))
+    assert (fila.tiempo_s, fila.capped, fila.acierto) == (600, False, True)
+    # Un poco más ya es un error, con 600 s.
+    pasado = session.leer_hoja(hoja({**TIEMPOS, ("P2", "PG2"): "600.5"}))
+    fila = next(r for r in pasado if (r.persona, r.pregunta) == ("P2", "PG2"))
+    assert (fila.tiempo_s, fila.capped, fila.acierto) == (600, True, False)
+
+
 def test_el_tiempo_admite_coma_decimal():
     leida = session.leer_hoja(hoja({**TIEMPOS, ("P1", "PG1"): '"61,5"'}))
     assert leida[0].tiempo_s == 61.5

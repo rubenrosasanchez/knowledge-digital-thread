@@ -48,7 +48,7 @@ uv run python -m dt.evaluation hoja -o sesion.csv  # hoja de registro vacía de 
 uv run python -m dt.evaluation sesion sesion.csv   # M1 y M2 de la hoja rellena
 ```
 
-Cada orden sale con 0 si la métrica se cumple y con 1 si no, y `--json` da el resultado para otros programas. La hoja de registro (`data/referencia/hoja-registro.csv`) tiene una fila por persona y pregunta con el reparto del protocolo; se rellenan `tiempo_s`, `acierto` (`si` o `no`), `respuesta` y `observaciones`, y un tiempo de 600 s o más cuenta como error.
+Cada orden sale con 0 si la métrica se cumple y con 1 si no, y `--json` da el resultado para otros programas. La hoja de registro (`data/referencia/hoja-registro.csv`) tiene una fila por persona y pregunta con el reparto del protocolo; se rellenan `tiempo_s`, `acierto` (`si` o `no`), `respuesta` y `observaciones`, y un tiempo de más de 600 s cuenta como error.
 
 ## Configuración de la IA
 

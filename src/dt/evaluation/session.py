@@ -98,7 +98,7 @@ def leer_hoja(texto: str) -> list[Registro]:
         acierto = fila["acierto"].strip().lower()
         if acierto not in ("si", "no"):
             raise HojaError(f"Fila {numero}: acierto debe ser 'si' o 'no', no {acierto!r}.")
-        capped = tiempo >= TOPE_S
+        capped = tiempo > TOPE_S
         registros[clave] = Registro(
             persona=clave[0],
             pregunta=clave[1],
