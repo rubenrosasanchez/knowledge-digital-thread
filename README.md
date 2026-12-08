@@ -35,6 +35,21 @@ uv run pytest -m functional           # recorrido completo contra un Fuseki real
 
 Las pruebas funcionales se saltan si Fuseki no responde, salvo que `DT_REQUIRE_FUSEKI` valga `1`, con lo que fallan. El CI la define y las ejecuta en el job «Tests funcionales (Fuseki)», que arranca Fuseki con Docker Compose. Cada prueba usa grafos con nombre propio y los borra al terminar, así que no tocan `main` ni `suggestions`.
 
+## Evaluación
+
+Los scripts de `dt.evaluation` calculan las métricas de [`docs/06-protocolo-evaluacion.md`](docs/06-protocolo-evaluacion.md) y comparan la herramienta con las respuestas de referencia de `data/`. No necesitan Fuseki: cargan el caso en memoria (con `--fuseki URL` usan uno real, en grafos propios que borran).
+
+```bash
+uv run python -m dt.evaluation m3                  # corrección de Q1 a Q6 en las dos versiones
+uv run python -m dt.evaluation m4                  # defectos inyectados detectados y falsos positivos
+uv run python -m dt.evaluation m5 --umbral 0.70    # precisión de data/suggestions.ttl con ese umbral
+uv run python -m dt.evaluation todo                # M3, M4 y M5
+uv run python -m dt.evaluation hoja -o sesion.csv  # hoja de registro vacía de la sesión de medición
+uv run python -m dt.evaluation sesion sesion.csv   # M1 y M2 de la hoja rellena
+```
+
+Cada orden sale con 0 si la métrica se cumple y con 1 si no, y `--json` da el resultado para otros programas. La hoja de registro (`data/referencia/hoja-registro.csv`) tiene una fila por persona y pregunta con el reparto del protocolo; se rellenan `tiempo_s`, `acierto` (`si` o `no`), `respuesta` y `observaciones`, y un tiempo de 600 s o más cuenta como error.
+
 ## Configuración de la IA
 
 Las sugerencias de enlaces usan el GitHub Copilot SDK y se configuran solo con variables de entorno. Nada de esto se guarda en el repositorio.
