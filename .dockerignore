@@ -6,9 +6,25 @@
 .ruff_cache
 .coverage
 htmlcov
+coverage.xml
+junit*.xml
+radon-*.txt
 site
-docs
 openspec
-tests
 backend
 frontend
+
+# Generada por el hook de MkDocs en cada build.
+docs/trazabilidad
+
+# Configuración local y posibles credenciales: nunca entran en una imagen.
+.env
+.env.*
+.envrc
+.claude
+.vscode
+.idea
+.streamlit/secrets.toml
+
+# docs/ y tests/ sí entran: la imagen de herramientas (docker/tools.Dockerfile) los necesita para
+# las pruebas y la documentación. La imagen de la app solo copia lo que usa.
