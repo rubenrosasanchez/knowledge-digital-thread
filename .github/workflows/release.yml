@@ -1,0 +1,104 @@
+# RNF-10: una etiqueta v* publica en GHCR las imágenes Docker del sistema (Fuseki y la aplicación)
+# con esa versión y crea la release. Antes pasa el CI completo, también make all (RNF-04), para no
+# publicar una versión que no supera las pruebas.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  imagenes:
+    name: Imagen ${{ matrix.imagen }} en GHCR
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - imagen: fuseki
+            contexto: docker/fuseki
+            dockerfile: docker/fuseki/Dockerfile
+            descripcion: Apache Jena Fuseki con el dataset dt del Digital Thread
+          - imagen: app
+            contexto: .
+            dockerfile: docker/app.Dockerfile
+            descripcion: Línea de órdenes dt e interfaz Streamlit del Digital Thread
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Iniciar sesión en GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Etiqueta de la imagen = etiqueta de Git (p. ej. v0.2.0), más latest. La etiqueta
+      # org.opencontainers.image.source enlaza el paquete con el repositorio.
+      - name: Etiquetas y metadatos
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}/${{ matrix.imagen }}
+          tags: type=ref,event=tag
+          labels: |
+            org.opencontainers.image.title=${{ matrix.imagen }}
+            org.opencontainers.image.description=${{ matrix.descripcion }}
+
+      - name: Construir y publicar
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.contexto }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.imagen }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.imagen }}
+
+  release:
+    name: Release en GitHub
+    needs: imagenes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Crear la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIQUETA: ${{ github.ref_name }}
+        run: |
+          # Al relanzar el workflow la release ya existe: no es un error.
+          if gh release view "$ETIQUETA" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "La release $ETIQUETA ya existe"
+            exit 0
+          fi
+          registro="ghcr.io/${GITHUB_REPOSITORY,,}"
+          {
+            echo "## Imágenes Docker"
+            echo
+            echo '```bash'
+            echo "docker pull ${registro}/app:${ETIQUETA}"
+            echo "docker pull ${registro}/fuseki:${ETIQUETA}"
+            echo '```'
+            echo
+            echo "Documentación: https://rubenrosasanchez.github.io/knowledge-digital-thread/"
+            echo
+          } > notas.md
+          # Las notas de notas.md van delante de las generadas a partir de las PR de la versión.
+          gh release create "$ETIQUETA" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$ETIQUETA" --notes-file notas.md --generate-notes
