@@ -26,6 +26,13 @@ theme:
         icon: material/weather-sunny
         name: Modo claro
 
+plugins:
+  - search
+  # Para abrir site/ desde disco (file://), como hace make docs con DT_DOCS_OFFLINE=true: sin él,
+  # el navegador bloquea el índice de búsqueda y deja de funcionar el JavaScript del tema.
+  - offline:
+      enabled: !ENV [DT_DOCS_OFFLINE, false]
+
 # Genera docs/trazabilidad/ (matriz y VCRM) antes de cada build.
 hooks:
   - docs/_hooks/trazabilidad.py

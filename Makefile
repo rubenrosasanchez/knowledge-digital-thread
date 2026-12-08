@@ -9,7 +9,7 @@ DOCKER ?= docker
 # Versión del caso de estudio que se carga en el grafo main (con-defectos o sin-defectos).
 CASO ?= con-defectos
 
-TOOLS := $(COMPOSE) run --rm tools
+TOOLS := $(COMPOSE) run --rm --build tools
 DOCS_CONTAINER := dt-docs
 
 .DEFAULT_GOAL := help
@@ -35,7 +35,7 @@ up: ## Arranca Fuseki y la interfaz, espera a que respondan y crea los grafos
 	$(COMPOSE) run --rm fuseki-init
 
 lint: ## Comprueba el estilo y el formato con Ruff
-	$(COMPOSE) run --rm --no-deps tools ruff check src tests
+	$(COMPOSE) run --rm --build --no-deps tools ruff check src tests
 	$(COMPOSE) run --rm --no-deps tools ruff format --check src tests
 
 test: ## Ejecuta todas las pruebas, también las funcionales contra Fuseki
@@ -43,7 +43,7 @@ test: ## Ejecuta todas las pruebas, también las funcionales contra Fuseki
 
 docs: ## Genera la documentación en site/, con la VCRM según el resultado de las pruebas
 	-@$(DOCKER) rm -f $(DOCS_CONTAINER) >/dev/null 2>&1
-	$(COMPOSE) run --no-deps --name $(DOCS_CONTAINER) tools \
+	$(COMPOSE) run --build --no-deps --name $(DOCS_CONTAINER) -e DT_DOCS_OFFLINE=true tools \
 		mkdocs build --strict --no-directory-urls --site-dir /tmp/site
 	rm -rf site
 	$(DOCKER) cp $(DOCS_CONTAINER):/tmp/site site

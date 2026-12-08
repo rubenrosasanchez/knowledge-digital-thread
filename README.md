@@ -39,7 +39,7 @@ docker compose run --rm fuseki-init
 docker compose run --rm --no-deps tools ruff check src tests
 docker compose run --rm --no-deps tools ruff format --check src tests
 docker compose run --rm tools pytest --junitxml=/informes/junit.xml
-docker compose run --no-deps --name dt-docs tools mkdocs build --strict --no-directory-urls --site-dir /tmp/site
+docker compose run --no-deps --name dt-docs -e DT_DOCS_OFFLINE=true tools mkdocs build --strict --no-directory-urls --site-dir /tmp/site
 docker cp dt-docs:/tmp/site site && docker rm dt-docs
 docker compose run --rm app dt ingest data/con-defectos
 docker compose run --rm app dt validate
