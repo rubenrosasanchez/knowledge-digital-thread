@@ -120,3 +120,47 @@ jobs:
           name: informes-funcionales
           path: junit-functional.xml
           if-no-files-found: ignore
+
+  # RNF-04: en una máquina recién creada, make all construye, prueba, documenta, despliega y carga el
+  # caso de estudio sin intervención manual. No instala uv ni Python: solo usa Docker y make.
+  make-all:
+    name: Despliegue con make all (RNF-04)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: make all
+        run: make all
+
+      - name: Fuseki y la interfaz responden HTTP 200
+        run: |
+          curl -fsS -o /dev/null -w "Fuseki: %{http_code}\n" 'http://localhost:3030/$/ping'
+          curl -fsS -o /dev/null -w "Interfaz: %{http_code}\n" http://localhost:8501/_stcore/health
+
+      - name: El caso de estudio está cargado en el grafo main
+        run: |
+          artefactos=$(curl -fsS http://localhost:3030/dt/query -H 'Accept: text/csv' \
+            --data-urlencode 'query=SELECT (COUNT(DISTINCT ?a) AS ?n) WHERE { GRAPH <urn:dt:graph:main> { ?a <http://purl.org/dc/terms/identifier> ?id } }' \
+            | tail -n 1 | tr -d '\r')
+          echo "Artefactos en main: $artefactos"
+          test "$artefactos" = 28
+
+      - name: La documentación se ha generado
+        run: test -f site/index.html && test -f site/trazabilidad/vcrm.html
+
+      - name: Registro de los servicios
+        if: failure()
+        run: docker compose --profile tools logs
+
+      - name: Publicar la documentación generada
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentacion-make-all
+          path: site/
+          if-no-files-found: ignore
+
+      - name: Detener los servicios
+        if: always()
+        run: make clean
