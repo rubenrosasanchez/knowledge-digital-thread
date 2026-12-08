@@ -1,0 +1,9 @@
+persona,pregunta,condicion,tiempo_s,acierto,respuesta,observaciones
+P1,PG1,herramienta,,,,
+P1,PG2,herramienta,,,,
+P1,PG3,manual,,,,
+P1,PG4,manual,,,,
+P2,PG1,manual,,,,
+P2,PG2,manual,,,,
+P2,PG3,herramienta,,,,
+P2,PG4,herramienta,,,,
