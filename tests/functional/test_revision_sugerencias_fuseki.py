@@ -43,6 +43,7 @@ def test_aceptar_y_rechazar_sugerencias_en_fuseki(
     fuseki.put_graph(suggestions_uri, load_precomputed())
 
     main_antes = fuseki.get_graph(main_uri)
+    total_antes = len(main_antes)
     informe_antes = validate(fuseki, main_uri)
     items = list_suggestions(main_antes, fuseki.get_graph(suggestions_uri))
 
@@ -72,7 +73,7 @@ def test_aceptar_y_rechazar_sugerencias_en_fuseki(
     main_despues = fuseki.get_graph(main_uri)
     sug_despues = fuseki.get_graph(suggestions_uri)
 
-    assert len(main_despues) == len(main_antes) + 1
+    assert len(main_despues) == total_antes + 1
     if sug_aceptar.source_id == "REQ-004" and sug_aceptar.target_id == "PART-Radio":
         assert (
             URIRef("https://w3id.org/kdt/id/req/REQ-004"),
