@@ -51,9 +51,7 @@ docs: ## Genera la documentación en site/, con la VCRM según el resultado de l
 
 load: ## Carga el caso de estudio en el grafo main (CASO=con-defectos o sin-defectos) y lo valida
 	$(COMPOSE) run --rm app dt ingest data/$(CASO)
-# FIXME: descomentar tras completar E4 (#33). Carga en el grafo suggestions las sugerencias de la
-# IA o, sin token, las precalculadas de data/suggestions.ttl. Ajustar la orden a la de E4.
-#	$(COMPOSE) run --rm app dt suggest
+	$(COMPOSE) run --rm app dt suggest
 	$(COMPOSE) run --rm app dt validate
 
 down: ## Detiene los servicios y conserva los datos de Fuseki
