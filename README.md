@@ -32,7 +32,7 @@ docker compose up -d --build --wait fuseki && docker compose run --rm fuseki-ini
 uv run pytest -m functional           # recorrido completo contra un Fuseki real (unos 3 minutos)
 ```
 
-Las pruebas funcionales se saltan si Fuseki no responde, salvo que exista la variable `DT_REQUIRE_FUSEKI`, con la que fallan. El CI la define y las ejecuta en el job «Tests funcionales (Fuseki)», que arranca Fuseki con Docker Compose. Cada prueba usa grafos con nombre propio y los borra al terminar, así que no tocan `main` ni `suggestions`.
+Las pruebas funcionales se saltan si Fuseki no responde, salvo que `DT_REQUIRE_FUSEKI` valga `1`, con lo que fallan. El CI la define y las ejecuta en el job «Tests funcionales (Fuseki)», que arranca Fuseki con Docker Compose. Cada prueba usa grafos con nombre propio y los borra al terminar, así que no tocan `main` ni `suggestions`.
 
 ## Configuración de la IA
 
