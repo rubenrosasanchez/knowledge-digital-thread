@@ -13,21 +13,13 @@ import pytest
 from rdflib.compare import isomorphic
 
 from dt.store.client import FusekiClient
-from dt.store.health import fuseki_is_up, fuseki_url
+from dt.store.health import fuseki_url
 
 pytestmark = pytest.mark.functional
 
 VERSIONES = ("sin-defectos", "con-defectos")
 # Defecto DEF-01: el satisfy de REQ-004, que es el único enlace de PART-Radio a REQ-004.
 SATISFY_DE_REQ_004 = "satisfy alcanceRadio by radio;"
-
-
-@pytest.fixture
-def fuseki() -> Iterator[FusekiClient]:
-    if not fuseki_is_up(fuseki_url()):
-        pytest.skip(f"Fuseki no responde en {fuseki_url()}")
-    with FusekiClient() as client:
-        yield client
 
 
 @pytest.fixture
