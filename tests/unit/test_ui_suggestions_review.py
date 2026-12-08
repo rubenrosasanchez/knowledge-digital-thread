@@ -25,9 +25,11 @@ from dt.ui.explorer import (
     load_ttl_graph,
 )
 from dt.ui.suggestions_review import (
+    SuggestionItem,
     accept_suggestion,
     list_suggestions,
     reject_suggestion,
+    suggestion_card_html,
 )
 
 
@@ -189,3 +191,50 @@ def test_sugerencia_inexistente_lanza_error_sin_modificar_grafos() -> None:
             suggestions_graph,
             "https://w3id.org/kdt/id/suggestion/no-existe",
         )
+
+
+@pytest.mark.req("RF-16", "RF-17", "RF-18")
+def test_aceptar_dos_veces_lanza_error() -> None:
+    main_graph = load_ttl_graph(DEFAULT_EXAMPLE_GRAPH)
+    suggestions_graph = build_sample_suggestions_graph()
+    item = list_suggestions(main_graph, suggestions_graph)[0]
+
+    accept_suggestion_in_graphs(main_graph, suggestions_graph, item.uri)
+    with pytest.raises(ValueError, match="accepted"):
+        accept_suggestion_in_graphs(main_graph, suggestions_graph, item.uri)
+
+
+@pytest.mark.req("RF-16", "RF-18")
+def test_rechazar_sugerencia_aceptada_lanza_error_y_no_altera_main() -> None:
+    main_graph = load_ttl_graph(DEFAULT_EXAMPLE_GRAPH)
+    suggestions_graph = build_sample_suggestions_graph()
+    item = list_suggestions(main_graph, suggestions_graph)[0]
+
+    accept_suggestion_in_graphs(main_graph, suggestions_graph, item.uri)
+    main_snapshot = Graph()
+    for triple in main_graph:
+        main_snapshot.add(triple)
+
+    with pytest.raises(ValueError, match="accepted"):
+        reject_suggestion_in_graphs(suggestions_graph, item.uri)
+
+    assert suggestions_graph.value(URIRef(item.uri), DT.status) == Literal("accepted")
+    assert isomorphic(main_graph, main_snapshot)
+
+
+def test_suggestion_card_html_escapa_html() -> None:
+    item = SuggestionItem(
+        uri="https://w3id.org/kdt/id/suggestion/test",
+        source_id="REQ-004",
+        source_title="<b>NEGRITA</b><img src=x>",
+        relation="satisfiedBy",
+        target_id="PART-Radio",
+        target_title="<script>alert(1)</script>",
+        status="pending",
+        confidence=0.84,
+    )
+    rendered = suggestion_card_html(item)
+    assert "&lt;img src=x&gt;" in rendered
+    assert "<img" not in rendered
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in rendered
+    assert "<script>" not in rendered

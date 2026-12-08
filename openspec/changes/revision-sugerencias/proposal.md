@@ -18,6 +18,7 @@ Issue: **E7 – Aceptar o rechazar sugerencias (#36)**. Objetivo específico: **
 Fuera de alcance:
 - Generación de nuevas sugerencias con el Copilot SDK desde el navegador (se ejecuta vía `dt suggest` / `dt.linking.generate`, tarea E3/E4).
 - Edición manual de la confianza o justificación de una sugerencia.
+- Conservar las revisiones al volver a ingerir los ficheros o regenerar las sugerencias: `dt ingest` reemplaza `main` y `publish_suggestions` reemplaza `suggestions`, así que se pierden las aceptaciones y los rechazos.
 
 ## Capabilities
 

@@ -182,6 +182,15 @@ def _extract_suggestion_link(graph: Graph, node: URIRef) -> Link:
     )
 
 
+def _require_pending(graph: Graph, node: URIRef) -> None:
+    """Comprueba que la sugerencia esté pendiente antes de aceptar o rechazar."""
+    status = graph.value(node, DT.status)
+    if status is not None and str(status) != SuggestionStatus.PENDING.value:
+        raise ValueError(
+            f"La sugerencia <{node}> ya está {status}; solo se revisan las pendientes."
+        )
+
+
 def accept_suggestion_in_graphs(
     main_graph: Graph,
     suggestions_graph: Graph,
@@ -190,6 +199,7 @@ def accept_suggestion_in_graphs(
     """Marca la sugerencia como ``accepted`` y copia su enlace al grafo ``main`` (RF-16, RF-17)."""
     node = suggestion_uri if isinstance(suggestion_uri, URIRef) else URIRef(str(suggestion_uri))
     link = _extract_suggestion_link(suggestions_graph, node)
+    _require_pending(suggestions_graph, node)
 
     subj = URIRef(artifact_uri(link.source))
     pred = _PROPERTY_OF_KIND[link.kind]
@@ -208,6 +218,7 @@ def reject_suggestion_in_graphs(
     """Marca la sugerencia como ``rejected`` sin modificar el grafo ``main`` (RF-18)."""
     node = suggestion_uri if isinstance(suggestion_uri, URIRef) else URIRef(str(suggestion_uri))
     link = _extract_suggestion_link(suggestions_graph, node)
+    _require_pending(suggestions_graph, node)
 
     suggestions_graph.remove((node, DT.status, None))
     suggestions_graph.add((node, DT.status, Literal(SuggestionStatus.REJECTED.value)))

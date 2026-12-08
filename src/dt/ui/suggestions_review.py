@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from html import escape
 
 from rdflib import Graph, URIRef
 from rdflib.namespace import DCTERMS, RDF
@@ -157,3 +158,16 @@ def reject_suggestion(
     if use_fuseki and fuseki_client is not None:
         fuseki_client.put_graph(suggestions_graph_uri, suggestions_graph)
     return link
+
+
+def suggestion_card_html(item: SuggestionItem) -> str:
+    """Construye el HTML de la tarjeta de sugerencia escapando los campos de texto."""
+    conf_badge = escape(f"{item.confidence:.0%}" if item.confidence is not None else "—")
+    return (
+        '<div class="suggestion-card">'
+        f"<strong><code>{escape(item.source_id)}</code></strong> ({escape(item.source_title)}) "
+        f"&rarr; <code>{escape(item.relation)}</code> &rarr; "
+        f"<strong><code>{escape(item.target_id)}</code></strong> ({escape(item.target_title)})"
+        f"<br/><small>Confianza: <strong>{conf_badge}</strong></small>"
+        "</div>"
+    )

@@ -34,6 +34,7 @@ from dt.ui.suggestions_review import (
     accept_suggestion,
     list_suggestions,
     reject_suggestion,
+    suggestion_card_html,
 )
 
 CUSTOM_CSS = """
@@ -393,18 +394,9 @@ def _render_suggestions(
         st.info("No hay sugerencias pendientes en el grafo de sugerencias.")
     else:
         for idx, item in enumerate(pending):
-            conf_badge = f"{item.confidence:.0%}" if item.confidence is not None else "—"
             col_info, col_actions = st.columns([3.2, 1], gap="medium")
             with col_info:
-                st.markdown(
-                    f'<div class="suggestion-card">'
-                    f"<strong><code>{item.source_id}</code></strong> ({item.source_title}) "
-                    f"&rarr; <code>{item.relation}</code> &rarr; "
-                    f"<strong><code>{item.target_id}</code></strong> ({item.target_title})"
-                    f"<br/><small>Confianza: <strong>{conf_badge}</strong></small>"
-                    f"</div>",
-                    unsafe_allow_html=True,
-                )
+                st.markdown(suggestion_card_html(item), unsafe_allow_html=True)
                 if item.rationale:
                     st.caption(f"Justificación: {item.rationale}")
             with col_actions:
