@@ -24,9 +24,11 @@ from dt.linking.suggester import (
 )
 from dt.linking.suggestions_rdf import (
     SuggestionRun,
+    accept_suggestion_in_graphs,
     generate_suggestions,
     load_precomputed,
     publish_suggestions,
+    reject_suggestion_in_graphs,
     suggestions_to_graph,
 )
 
@@ -44,11 +46,13 @@ __all__ = [
     "ResolvedLinks",
     "SuggestionRun",
     "SuggestionStatus",
+    "accept_suggestion_in_graphs",
     "build_candidate_pairs",
     "generate_suggestions",
     "load_precomputed",
     "parse_suggestions_response",
     "publish_suggestions",
+    "reject_suggestion_in_graphs",
     "resolve_explicit_links",
     "settings_from_env",
     "suggestions_to_graph",
