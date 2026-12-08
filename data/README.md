@@ -15,6 +15,7 @@ data/
 │   ├── modelo.sysml
 │   └── pruebas/*.feature
 ├── ground-truth.csv       todos los enlaces correctos
+├── suggestions.ttl        enlaces sugeridos por la IA para con-defectos (pendientes de revisión)
 └── referencia/
     ├── defectos.csv                      defectos inyectados
     ├── violaciones-shacl-esperadas.csv   violaciones que debe dar cada defecto
@@ -30,7 +31,7 @@ data/
 
 ## Los enlaces
 
-Hay dos tipos: `satisfiedBy` (de un requisito a una parte) y `validatesRequirement` (de una prueba a un requisito). `ground-truth.csv` lista los 29 enlaces correctos y marca cuáles aparecen de forma explícita en cada versión. En la versión con defectos hay 9 enlaces **implícitos**: son correctos, pero no figuran en los artefactos y solo pueden proponerse con IA.
+Hay dos tipos: `satisfiedBy` (de un requisito a una parte) y `validatesRequirement` (de una prueba a un requisito). `ground-truth.csv` lista los 29 enlaces correctos y marca cuáles aparecen de forma explícita en cada versión. En la versión con defectos hay 9 enlaces **implícitos**: son correctos, pero no figuran en los artefactos y solo pueden proponerse con IA (ver [Sugerencias precalculadas](#sugerencias-precalculadas)).
 
 ## Defectos inyectados (versión con defectos)
 
@@ -60,3 +61,19 @@ La versión sin defectos sirve para medir los falsos positivos de la validación
 ## Consultas esperadas
 
 `referencia/consultas-esperadas.json` guarda las respuestas a Q1 a Q6 para cada versión. Se calculan a partir de `ground-truth.csv` y no con la herramienta. En Q1 se devuelven las partes que satisfacen el requisito y las pruebas que lo validan; en Q5, los artefactos alcanzables siguiendo `satisfiedBy` y `validatesRequirement` en ambos sentidos.
+
+## Sugerencias precalculadas
+
+`suggestions.ttl` guarda los enlaces que propuso el modelo de lenguaje para la versión con defectos, como `dt:SuggestedLink` con estado `pending`. Se cargan cuando no hay credenciales del Copilot SDK (RF-15). Se generan con el token en el entorno, nunca en un fichero del repositorio:
+
+```bash
+GH_TOKEN=$(gh auth token) uv run python -m dt.linking.generate
+```
+
+En PowerShell: `$env:GH_TOKEN = (gh auth token); uv run python -m dt.linking.generate`. El token debe ser `gho_`, `ghu_` o `github_pat_` con el permiso "Copilot Requests"; los clásicos `ghp_` no valen. El modelo se elige con `DT_COPILOT_MODEL` y, si no se indica, se usa el del SDK.
+
+| Fecha | Modelo | Comando | Sugerencias |
+|---|---|---|---|
+| 2026-12-08 | predeterminado del SDK | `uv run python -m dt.linking.generate --version con-defectos` | 13 |
+
+La cabecera de `suggestions.ttl` repite estos datos. Hay que regenerarlo si cambia el caso de estudio.
