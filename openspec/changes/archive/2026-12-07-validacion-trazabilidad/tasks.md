@@ -17,7 +17,7 @@
 
 ## 4. Integración
 
-- [ ] 4.1 Verificar que `uv run pytest`, `uv run ruff check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
+- [x] 4.1 Verificar que `uv run pytest`, `uv run ruff check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
 
 ## Workflow follow-up
 
