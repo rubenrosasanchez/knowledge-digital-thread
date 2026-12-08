@@ -15,6 +15,9 @@ API intermedia (ADR-005). Cada una junta las piezas de los demás módulos:
 - ``trace``: la cadena de un requisito (Q1) o, para una parte, sus requisitos (Q2) y sus pruebas
   (Q4).
 - ``impact``: los artefactos alcanzables desde uno dado (Q5).
+- ``suggest``: pide al Copilot SDK los enlaces que faltan o, sin credenciales, carga las
+  sugerencias precalculadas, y las publica en el grafo ``urn:dt:graph:suggestions`` (E4). El
+  grafo ``main`` no cambia.
 
 Las consultas son las de ``dt.queries`` y se ejecutan en el almacén por SPARQL. El almacén es
 cualquier objeto con la interfaz de ``GraphStore``: ``dt.store.client.FusekiClient`` o
@@ -23,20 +26,29 @@ cualquier objeto con la interfaz de ``GraphStore``: ``dt.store.client.FusekiClie
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
 from typing import Protocol
 
-from rdflib import Graph, Literal
+from rdflib import RDF, Graph, Literal
 from rdflib.namespace import DCTERMS
 
 from dt.ingest.gherkin_parser import GherkinParseError, parse_gherkin
 from dt.ingest.reqif_parser import ReqifParseError, parse_reqif
 from dt.ingest.sysml_parser import SysmlParseError, parse_sysml
-from dt.linking import BrokenReference, resolve_explicit_links
-from dt.mapping import to_graph
-from dt.model import Artifact, ArtifactKind, Link, kind_of
+from dt.linking import (
+    BrokenReference,
+    CopilotLinkSuggester,
+    generate_suggestions,
+    load_precomputed,
+    publish_suggestions,
+    resolve_explicit_links,
+    settings_from_env,
+)
+from dt.mapping import DT, to_graph
+from dt.model import Artifact, ArtifactKind, Link, id_from_uri, kind_of
 from dt.queries import cargar
 from dt.store.client import MAIN_GRAPH
 from dt.validation import Violacion, validar
@@ -62,6 +74,10 @@ class IngestError(Exception):
 
 class ArtifactNotFoundError(LookupError):
     """El artefacto pedido no está en el grafo."""
+
+
+class SuggestionsUnavailableError(Exception):
+    """No hay sugerencias que publicar: falta el fichero de sugerencias precalculadas."""
 
 
 class GraphStore(Protocol):
@@ -436,3 +452,130 @@ def validate(store: GraphStore, graph_uri: str = MAIN_GRAPH) -> ValidationReport
         coverage=coverage,
         untested=_column(_run(store, cargar("Q3"), graph_uri), "requisito"),
     )
+
+
+# --- Sugerencias ----------------------------------------------------------------------
+
+
+DEFAULT_SUGGESTION_SOURCES = Path("data") / "con-defectos"
+"""Caso de estudio sobre el que se piden las sugerencias, relativo a la raíz del repositorio."""
+DEFAULT_PRECOMPUTED_FILE = Path("data") / "suggestions.ttl"
+"""Sugerencias precalculadas (E3), relativas a la raíz del repositorio. Se buscan desde la raíz y
+no desde el paquete instalado para que también se encuentren en la imagen de Docker."""
+
+
+class SuggestionMode(Enum):
+    """De dónde salen las sugerencias publicadas."""
+
+    LIVE = "en vivo"
+    """Generadas ahora por el modelo con el Copilot SDK."""
+    PRECOMPUTED = "precalculadas"
+    """Cargadas del fichero porque no hay credenciales en el entorno."""
+    FALLBACK = "respaldo"
+    """Cargadas del fichero porque hay credenciales pero el Copilot SDK no está disponible."""
+
+
+@dataclass(frozen=True)
+class Suggestion:
+    """Una sugerencia del grafo ``suggestions``, lista para mostrarla."""
+
+    source: str
+    relation: str
+    target: str
+    confidence: float
+    rationale: str
+
+
+@dataclass(frozen=True)
+class Suggestions:
+    """Resultado de ``suggest``: el modo, las sugerencias publicadas y su origen."""
+
+    mode: SuggestionMode
+    suggestions: tuple[Suggestion, ...]
+    model: str | None
+    """Modelo pedido al SDK (``DT_COPILOT_MODEL``); ``None`` si se usa el predeterminado."""
+    precomputed: Path
+    """Fichero de sugerencias precalculadas, se haya usado o no."""
+
+    @property
+    def notice(self) -> str:
+        """Aviso del modo, el mismo en la línea de comandos y en la interfaz."""
+        if self.mode is SuggestionMode.LIVE:
+            return (
+                "Sugerencias generadas en vivo con el Copilot SDK "
+                f"(modelo: {self.model or 'el predeterminado del SDK'})."
+            )
+        source = _shown(self.precomputed)
+        if self.mode is SuggestionMode.PRECOMPUTED:
+            return f"Sugerencias precalculadas, sin credenciales (cargadas de {source})."
+        return (
+            "Sugerencias precalculadas: hay credenciales, pero el Copilot SDK no está "
+            f"disponible (cargadas de {source})."
+        )
+
+
+def _shown(path: Path) -> str:
+    """La ruta relativa a la raíz del repositorio si está dentro de ella; si no, tal cual."""
+    try:
+        return path.resolve().relative_to(find_base()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def suggestions_in(graph: Graph) -> tuple[Suggestion, ...]:
+    """Las ``dt:SuggestedLink`` de un grafo, de mayor a menor confianza."""
+    found = [
+        Suggestion(
+            source=id_from_uri(str(graph.value(node, RDF.subject))),
+            relation=str(graph.value(node, RDF.predicate)).rsplit("#", 1)[-1],
+            target=id_from_uri(str(graph.value(node, RDF.object))),
+            confidence=float(graph.value(node, DT.confidence).toPython()),
+            rationale=str(graph.value(node, DT.rationale) or ""),
+        )
+        for node in graph.subjects(RDF.type, DT.SuggestedLink)
+    ]
+    return tuple(sorted(found, key=lambda s: (-s.confidence, s.source, s.relation, s.target)))
+
+
+def suggest(
+    store: GraphStore,
+    paths: Iterable[str | Path] | None = None,
+    base: str | Path | None = None,
+    *,
+    precomputed: Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> Suggestions:
+    """Genera las sugerencias de enlaces y reemplaza con ellas el grafo ``suggestions`` (RF-14).
+
+    Con un token del Copilot SDK en el entorno, lee los ficheros de ``paths`` (por defecto, la
+    versión con defectos del caso de estudio) y pide al modelo los enlaces que faltan. Sin token,
+    o si el SDK no está disponible, carga ``precomputed`` (RF-15), por defecto
+    ``data/suggestions.ttl`` en la raíz del repositorio. Nunca escribe en ``main``.
+
+    Lanza ``SuggestionsUnavailableError`` si hay que cargar las precalculadas y el fichero no
+    existe; en ese caso el grafo ``suggestions`` conserva lo que tenía.
+    """
+    precomputed = precomputed or find_base() / DEFAULT_PRECOMPUTED_FILE
+    settings = settings_from_env(env)
+    if settings.has_credentials:
+        sources = list(paths) if paths else [find_base() / DEFAULT_SUGGESTION_SOURCES]
+        ingestion = read_sources(sources, base)
+        run = generate_suggestions(
+            ingestion.artifacts,
+            ingestion.links,
+            suggester=CopilotLinkSuggester(settings),
+            precomputed=precomputed,
+        )
+        mode = SuggestionMode.LIVE if run.origin == "copilot" else SuggestionMode.FALLBACK
+        graph = run.graph
+    else:
+        mode = SuggestionMode.PRECOMPUTED
+        graph = load_precomputed(precomputed) if precomputed.is_file() else Graph()
+
+    if mode is not SuggestionMode.LIVE and not precomputed.is_file():
+        raise SuggestionsUnavailableError(
+            f"No hay sugerencias precalculadas en {_shown(precomputed)}. Configura un token del "
+            "Copilot SDK (ver README) o indica el fichero con --precalculadas."
+        )
+    publish_suggestions(store, graph)
+    return Suggestions(mode, suggestions_in(graph), settings.model, precomputed)
