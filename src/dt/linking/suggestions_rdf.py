@@ -35,7 +35,17 @@ from dt.linking.suggester import (
     build_candidate_pairs,
 )
 from dt.mapping import DT, OSLC_QM, OSLC_RM, new_graph
-from dt.model import ID_BASE, Artifact, Link, LinkKind, Part, Requirement, TestCase, artifact_uri
+from dt.model import (
+    ID_BASE,
+    Artifact,
+    Link,
+    LinkKind,
+    Part,
+    Requirement,
+    TestCase,
+    artifact_uri,
+    id_from_uri,
+)
 from dt.store.client import SUGGESTIONS_GRAPH
 
 logger = logging.getLogger(__name__)
@@ -49,6 +59,8 @@ _PROPERTY_OF_KIND = {
     LinkKind.SATISFIED_BY: OSLC_RM.satisfiedBy,
     LinkKind.VALIDATES_REQUIREMENT: OSLC_QM.validatesRequirement,
 }
+
+_KIND_OF_PROPERTY = {prop: kind for kind, prop in _PROPERTY_OF_KIND.items()}
 
 
 def suggestion_uri(suggestion: LinkSuggestion) -> URIRef:
@@ -145,3 +157,69 @@ class GraphStore(Protocol):
 def publish_suggestions(store: GraphStore, graph: Graph) -> None:
     """Reemplaza el grafo ``suggestions`` del almacén. Nunca escribe en ``main`` (RF-14)."""
     store.put_graph(SUGGESTIONS_GRAPH, graph)
+
+
+def _extract_suggestion_link(graph: Graph, node: URIRef) -> Link:
+    """Valida que ``node`` sea un ``dt:SuggestedLink`` en ``graph`` y devuelve su ``Link``."""
+    if (node, RDF.type, DT.SuggestedLink) not in graph:
+        raise ValueError(f"La sugerencia <{node}> no existe en el grafo suggestions.")
+
+    subj = graph.value(node, RDF.subject)
+    pred = graph.value(node, RDF.predicate)
+    obj = graph.value(node, RDF.object)
+    if (
+        not isinstance(subj, URIRef)
+        or not isinstance(pred, URIRef)
+        or not isinstance(obj, URIRef)
+        or pred not in _KIND_OF_PROPERTY
+    ):
+        raise ValueError(f"La sugerencia <{node}> no tiene una terna OSLC válida.")
+
+    return Link(
+        source=id_from_uri(str(subj)),
+        kind=_KIND_OF_PROPERTY[pred],
+        target=id_from_uri(str(obj)),
+    )
+
+
+def _require_pending(graph: Graph, node: URIRef) -> None:
+    """Comprueba que la sugerencia esté pendiente antes de aceptar o rechazar."""
+    status = graph.value(node, DT.status)
+    if status is not None and str(status) != SuggestionStatus.PENDING.value:
+        raise ValueError(
+            f"La sugerencia <{node}> ya está {status}; solo se revisan las pendientes."
+        )
+
+
+def accept_suggestion_in_graphs(
+    main_graph: Graph,
+    suggestions_graph: Graph,
+    suggestion_uri: str | URIRef,
+) -> Link:
+    """Marca la sugerencia como ``accepted`` y copia su enlace al grafo ``main`` (RF-16, RF-17)."""
+    node = suggestion_uri if isinstance(suggestion_uri, URIRef) else URIRef(str(suggestion_uri))
+    link = _extract_suggestion_link(suggestions_graph, node)
+    _require_pending(suggestions_graph, node)
+
+    subj = URIRef(artifact_uri(link.source))
+    pred = _PROPERTY_OF_KIND[link.kind]
+    obj = URIRef(artifact_uri(link.target))
+
+    suggestions_graph.remove((node, DT.status, None))
+    suggestions_graph.add((node, DT.status, Literal(SuggestionStatus.ACCEPTED.value)))
+    main_graph.add((subj, pred, obj))
+    return link
+
+
+def reject_suggestion_in_graphs(
+    suggestions_graph: Graph,
+    suggestion_uri: str | URIRef,
+) -> Link:
+    """Marca la sugerencia como ``rejected`` sin modificar el grafo ``main`` (RF-18)."""
+    node = suggestion_uri if isinstance(suggestion_uri, URIRef) else URIRef(str(suggestion_uri))
+    link = _extract_suggestion_link(suggestions_graph, node)
+    _require_pending(suggestions_graph, node)
+
+    suggestions_graph.remove((node, DT.status, None))
+    suggestions_graph.add((node, DT.status, Literal(SuggestionStatus.REJECTED.value)))
+    return link
