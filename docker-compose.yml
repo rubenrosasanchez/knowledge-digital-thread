@@ -47,5 +47,26 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Herramientas de desarrollo (lint, pruebas y documentación) para el Makefile. Está en el perfil
+  # tools, así que docker compose up no lo arranca: se usa con docker compose run --rm tools ...
+  tools:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: docker/tools.Dockerfile
+    image: digital-thread/tools:0.1.0
+    environment:
+      FUSEKI_URL: http://fuseki:3030
+      # Las pruebas funcionales fallan, en vez de saltarse, si Fuseki no responde.
+      DT_REQUIRE_FUSEKI: "1"
+      # Resultados de las pruebas que usa la VCRM al generar la documentación.
+      DT_JUNIT: /informes/junit.xml
+    volumes:
+      - informes:/informes
+    depends_on:
+      fuseki:
+        condition: service_healthy
+
 volumes:
   fuseki-data:
+  informes:

@@ -21,9 +21,13 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --locked --no-dev --no-install-project
 
+# El paquete se instala en modo editable desde /app/src: dt busca las shapes, los datos y las
+# sugerencias precalculadas en la raíz del repositorio (/app), que es donde se copian.
 COPY src ./src
 COPY .streamlit ./.streamlit
-RUN uv sync --locked --no-dev --no-editable \
+COPY shapes ./shapes
+COPY data ./data
+RUN uv sync --locked --no-dev \
     && useradd --system --uid 10001 --home-dir /app dt
 
 USER dt

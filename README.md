@@ -10,6 +10,41 @@ Si tenemos mejor visibilidad sobre las relaciones entre componentes entonces ten
 
 Desarrollar un Hilo Digital que aporte una mejor perspectiva a los desarrolladores sobre las relaciones entre componentes de un sistema a lo largo del ciclo de desarrollo para garantizar una mejor visibilidad sobre el estado del sistema.
 
+## Despliegue con un solo comando
+
+En una máquina con Docker (con Compose v2) y `make`, sin Python ni uv:
+
+```bash
+git clone https://github.com/rubenrosasanchez/knowledge-digital-thread.git
+cd knowledge-digital-thread
+make all
+```
+
+`make all` construye las imágenes, arranca Fuseki y la interfaz, comprueba el estilo con Ruff, ejecuta todas las pruebas (también las funcionales contra Fuseki), genera la documentación en `site/` y carga en el grafo `main` la versión con defectos del caso de estudio. Al terminar:
+
+| Servicio | Dirección |
+|---|---|
+| Interfaz | http://localhost:8501 |
+| Fuseki | http://localhost:3030 |
+| Documentación | `site/index.html` |
+
+Cada paso es también un objetivo (`make build`, `up`, `lint`, `test`, `docs` y `load`); `make help` los lista. `make load CASO=sin-defectos` carga la otra versión, `make down` detiene los servicios y `make clean` borra además los datos de Fuseki y `site/`. Con podman, el Makefile funciona igual si `docker compose` usa el socket de podman (`systemctl --user enable --now podman.socket`).
+
+Sin `make`, la misma secuencia con Docker Compose es:
+
+```bash
+docker compose --profile tools build
+docker compose up -d --wait fuseki app
+docker compose run --rm fuseki-init
+docker compose run --rm --no-deps tools ruff check src tests
+docker compose run --rm --no-deps tools ruff format --check src tests
+docker compose run --rm tools pytest --junitxml=/informes/junit.xml
+docker compose run --no-deps --name dt-docs tools mkdocs build --strict --no-directory-urls --site-dir /tmp/site
+docker cp dt-docs:/tmp/site site && docker rm dt-docs
+docker compose run --rm app dt ingest data/con-defectos
+docker compose run --rm app dt validate
+```
+
 ## Línea de comandos
 
 Con [uv](https://docs.astral.sh/uv/) y Fuseki en marcha (`docker compose up -d fuseki fuseki-init`), desde la raíz del repositorio:
