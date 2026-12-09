@@ -1,6 +1,6 @@
 [project]
 name = "dt"
-version = "0.1.0"
+version = "1.0.0"
 description = "Digital Thread para la Ingeniería de Sistemas basado en grafos de conocimiento"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
