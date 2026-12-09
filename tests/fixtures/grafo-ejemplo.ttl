@@ -1,0 +1,111 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix oslc_qm: <http://open-services.net/ns/qm#> .
+@prefix oslc_rm: <http://open-services.net/ns/rm#> .
+@prefix dt:      <https://w3id.org/kdt/def#> .
+@prefix req:     <https://w3id.org/kdt/id/req/> .
+@prefix part:    <https://w3id.org/kdt/id/part/> .
+@prefix tc:      <https://w3id.org/kdt/id/tc/> .
+
+# Grafo de ejemplo del dron de reparto: pequeño y con huecos de trazabilidad a propósito.
+#
+#   REQ-001 a REQ-003: cadena completa (requisito -> parte -> prueba).
+#   REQ-004: requisito SIN SATISFACER (ninguna parte lo satisface).
+#   REQ-005: requisito SIN VERIFICAR (ninguna prueba lo valida).
+#   TC-12:   prueba HUÉRFANA (no valida ningún requisito).
+
+# --- Requisitos ----------------------------------------------------------------------
+
+req:REQ-001
+    a oslc_rm:Requirement ;
+    dcterms:identifier "REQ-001" ;
+    dcterms:title "Autonomía mínima" ;
+    dcterms:description "El dron debe tener una autonomía mínima de 30 minutos." ;
+    dt:sourceFile "data/requisitos.reqif" ;
+    oslc_rm:satisfiedBy part:PART-Battery .
+
+req:REQ-002
+    a oslc_rm:Requirement ;
+    dcterms:identifier "REQ-002" ;
+    dcterms:title "Peso máximo" ;
+    dcterms:description "El dron debe pesar como máximo 2 kg con la carga." ;
+    dt:sourceFile "data/requisitos.reqif" ;
+    oslc_rm:satisfiedBy part:PART-Frame .
+
+req:REQ-003
+    a oslc_rm:Requirement ;
+    dcterms:identifier "REQ-003" ;
+    dcterms:title "Alcance de radio" ;
+    dcterms:description "El dron debe mantener el enlace de radio hasta 5 km." ;
+    dt:sourceFile "data/requisitos.reqif" ;
+    oslc_rm:satisfiedBy part:PART-Radio .
+
+req:REQ-004
+    a oslc_rm:Requirement ;
+    dcterms:identifier "REQ-004" ;
+    dcterms:title "Aterrizaje de emergencia" ;
+    dcterms:description "El dron debe aterrizar de forma automática si pierde el enlace de radio." ;
+    dt:sourceFile "data/requisitos.reqif" .
+
+req:REQ-005
+    a oslc_rm:Requirement ;
+    dcterms:identifier "REQ-005" ;
+    dcterms:title "Operación con viento" ;
+    dcterms:description "El dron debe operar con viento de hasta 40 km/h." ;
+    dt:sourceFile "data/requisitos.reqif" ;
+    oslc_rm:satisfiedBy part:PART-Frame .
+
+# --- Partes del modelo lógico ----------------------------------------------------------
+
+part:PART-Battery
+    a dt:Part ;
+    dcterms:identifier "PART-Battery" ;
+    dcterms:title "Batería" ;
+    dt:sourceFile "data/modelo.sysml" .
+
+part:PART-Frame
+    a dt:Part ;
+    dcterms:identifier "PART-Frame" ;
+    dcterms:title "Estructura" ;
+    dt:sourceFile "data/modelo.sysml" .
+
+part:PART-Radio
+    a dt:Part ;
+    dcterms:identifier "PART-Radio" ;
+    dcterms:title "Radio" ;
+    dt:sourceFile "data/modelo.sysml" .
+
+# --- Casos de prueba -------------------------------------------------------------------
+
+tc:TC-07
+    a oslc_qm:TestCase ;
+    dcterms:identifier "TC-07" ;
+    dcterms:title "Autonomía en vuelo" ;
+    dt:sourceFile "data/pruebas/autonomia.feature" ;
+    oslc_qm:validatesRequirement req:REQ-001 .
+
+tc:TC-08
+    a oslc_qm:TestCase ;
+    dcterms:identifier "TC-08" ;
+    dcterms:title "Pesaje con carga" ;
+    dt:sourceFile "data/pruebas/peso.feature" ;
+    oslc_qm:validatesRequirement req:REQ-002 .
+
+tc:TC-09
+    a oslc_qm:TestCase ;
+    dcterms:identifier "TC-09" ;
+    dcterms:title "Alcance del enlace de radio" ;
+    dt:sourceFile "data/pruebas/radio.feature" ;
+    oslc_qm:validatesRequirement req:REQ-003 .
+
+tc:TC-10
+    a oslc_qm:TestCase ;
+    dcterms:identifier "TC-10" ;
+    dcterms:title "Pérdida de enlace y aterrizaje" ;
+    dt:sourceFile "data/pruebas/aterrizaje.feature" ;
+    oslc_qm:validatesRequirement req:REQ-004 .
+
+tc:TC-12
+    a oslc_qm:TestCase ;
+    dcterms:identifier "TC-12" ;
+    dcterms:title "Aterrizar con viento de 40 km/h" ;
+    dt:sourceFile "data/pruebas/viento.feature" .

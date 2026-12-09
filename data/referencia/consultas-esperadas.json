@@ -1,0 +1,179 @@
+{
+  "descripcion": "Respuestas esperadas a las consultas Q1 a Q6 sobre el grafo main que sale de ingerir cada versión del caso. Se calculan a partir de data/ground-truth.csv, no con la herramienta. Q1: partes que satisfacen el requisito y pruebas que lo validan. Q2: requisitos que satisface la parte. Q3: requisitos sin prueba. Q4: pruebas que validan los requisitos que satisface la parte. Q5: artefactos alcanzables desde el artefacto, siguiendo satisfiedBy y validatesRequirement en ambos sentidos. Q6: cobertura.",
+  "con-defectos": {
+    "Q1": {
+      "parametro": "REQ-001",
+      "partes": [
+        "PART-Battery",
+        "PART-Motors"
+      ],
+      "pruebas": [
+        "TC-01"
+      ]
+    },
+    "Q2": {
+      "parametro": "PART-Battery",
+      "requisitos": [
+        "REQ-001",
+        "REQ-006"
+      ]
+    },
+    "Q3": {
+      "requisitos_sin_prueba": [
+        "REQ-004",
+        "REQ-008",
+        "REQ-010"
+      ]
+    },
+    "Q4": {
+      "parametro": "PART-FlightCtrl",
+      "pruebas": [
+        "TC-05",
+        "TC-07"
+      ]
+    },
+    "Q5": [
+      {
+        "parametro": "REQ-001",
+        "afectados": [
+          "PART-Battery",
+          "PART-FlightCtrl",
+          "PART-GPS",
+          "PART-Motors",
+          "PART-Proximity",
+          "REQ-005",
+          "REQ-006",
+          "REQ-007",
+          "REQ-008",
+          "REQ-010",
+          "TC-01",
+          "TC-05",
+          "TC-06",
+          "TC-07"
+        ]
+      },
+      {
+        "parametro": "PART-Frame",
+        "afectados": [
+          "PART-Payload",
+          "REQ-002",
+          "REQ-003",
+          "TC-02",
+          "TC-03"
+        ]
+      }
+    ],
+    "Q6": {
+      "requisitos": 10,
+      "satisfechos": 8,
+      "verificados": 7,
+      "porcentaje_satisfechos": 80.0,
+      "porcentaje_verificados": 70.0
+    }
+  },
+  "sin-defectos": {
+    "Q1": {
+      "parametro": "REQ-001",
+      "partes": [
+        "PART-Battery",
+        "PART-Motors"
+      ],
+      "pruebas": [
+        "TC-01"
+      ]
+    },
+    "Q2": {
+      "parametro": "PART-Battery",
+      "requisitos": [
+        "REQ-001",
+        "REQ-003",
+        "REQ-006"
+      ]
+    },
+    "Q3": {
+      "requisitos_sin_prueba": []
+    },
+    "Q4": {
+      "parametro": "PART-FlightCtrl",
+      "pruebas": [
+        "TC-05",
+        "TC-07",
+        "TC-08",
+        "TC-10"
+      ]
+    },
+    "Q5": [
+      {
+        "parametro": "REQ-001",
+        "afectados": [
+          "PART-Battery",
+          "PART-FlightCtrl",
+          "PART-Frame",
+          "PART-GPS",
+          "PART-Motors",
+          "PART-Payload",
+          "PART-Proximity",
+          "PART-Radio",
+          "REQ-002",
+          "REQ-003",
+          "REQ-004",
+          "REQ-005",
+          "REQ-006",
+          "REQ-007",
+          "REQ-008",
+          "REQ-009",
+          "REQ-010",
+          "TC-01",
+          "TC-02",
+          "TC-03",
+          "TC-04",
+          "TC-05",
+          "TC-06",
+          "TC-07",
+          "TC-08",
+          "TC-09",
+          "TC-10"
+        ]
+      },
+      {
+        "parametro": "PART-Frame",
+        "afectados": [
+          "PART-Battery",
+          "PART-FlightCtrl",
+          "PART-GPS",
+          "PART-Motors",
+          "PART-Payload",
+          "PART-Proximity",
+          "PART-Radio",
+          "REQ-001",
+          "REQ-002",
+          "REQ-003",
+          "REQ-004",
+          "REQ-005",
+          "REQ-006",
+          "REQ-007",
+          "REQ-008",
+          "REQ-009",
+          "REQ-010",
+          "TC-01",
+          "TC-02",
+          "TC-03",
+          "TC-04",
+          "TC-05",
+          "TC-06",
+          "TC-07",
+          "TC-08",
+          "TC-09",
+          "TC-10"
+        ]
+      }
+    ],
+    "Q6": {
+      "requisitos": 10,
+      "satisfechos": 10,
+      "verificados": 10,
+      "porcentaje_satisfechos": 100.0,
+      "porcentaje_verificados": 100.0
+    }
+  }
+}

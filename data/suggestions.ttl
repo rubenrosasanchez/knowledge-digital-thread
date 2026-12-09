@@ -1,0 +1,119 @@
+# Sugerencias precalculadas de enlaces (E3, RF-15).
+# Generadas el 2026-12-08 con el GitHub Copilot SDK, modelo: el predeterminado del SDK.
+# Caso de estudio: data/con-defectos. Sugerencias: 13.
+# Comando: uv run python -m dt.linking.generate --version con-defectos
+
+@prefix dt: <https://w3id.org/kdt/def#> .
+@prefix oslc_qm: <http://open-services.net/ns/qm#> .
+@prefix oslc_rm: <http://open-services.net/ns/rm#> .
+@prefix part: <https://w3id.org/kdt/id/part/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix req: <https://w3id.org/kdt/id/req/> .
+@prefix sug: <https://w3id.org/kdt/id/suggestion/> .
+@prefix tc: <https://w3id.org/kdt/id/tc/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sug:REQ-002_satisfiedBy_PART-Motors a dt:SuggestedLink ;
+    rdf:object part:PART-Motors ;
+    rdf:predicate oslc_rm:satisfiedBy ;
+    rdf:subject req:REQ-002 ;
+    dt:confidence 0.76 ;
+    dt:rationale "Los motores proporcionan el empuje necesario para transportar la carga; son la única parte candidata directamente relacionada con la capacidad de carga." ;
+    dt:status "pending" .
+
+sug:REQ-004_satisfiedBy_PART-Radio a dt:SuggestedLink ;
+    rdf:object part:PART-Radio ;
+    rdf:predicate oslc_rm:satisfiedBy ;
+    rdf:subject req:REQ-004 ;
+    dt:confidence 0.99 ;
+    dt:rationale "La radio proporciona el enlace con la base requerido hasta 5 km." ;
+    dt:status "pending" .
+
+sug:REQ-006_satisfiedBy_PART-FlightCtrl a dt:SuggestedLink ;
+    rdf:object part:PART-FlightCtrl ;
+    rdf:predicate oslc_rm:satisfiedBy ;
+    rdf:subject req:REQ-006 ;
+    dt:confidence 0.82 ;
+    dt:rationale "El controlador de vuelo puede supervisar la carga y activar el aviso al bajar del 20 %." ;
+    dt:status "pending" .
+
+sug:REQ-006_satisfiedBy_PART-Radio a dt:SuggestedLink ;
+    rdf:object part:PART-Radio ;
+    rdf:predicate oslc_rm:satisfiedBy ;
+    rdf:subject req:REQ-006 ;
+    dt:confidence 0.82 ;
+    dt:rationale "La radio permite transmitir el aviso del dron a la base." ;
+    dt:status "pending" .
+
+sug:REQ-007_satisfiedBy_PART-GPS a dt:SuggestedLink ;
+    rdf:object part:PART-GPS ;
+    rdf:predicate oslc_rm:satisfiedBy ;
+    rdf:subject req:REQ-007 ;
+    dt:confidence 0.82 ;
+    dt:rationale "El GPS proporciona la información de posición necesaria para corregir desviaciones y mantener el error dentro del límite." ;
+    dt:status "pending" .
+
+sug:REQ-007_satisfiedBy_PART-Motors a dt:SuggestedLink ;
+    rdf:object part:PART-Motors ;
+    rdf:predicate oslc_rm:satisfiedBy ;
+    rdf:subject req:REQ-007 ;
+    dt:confidence 0.86 ;
+    dt:rationale "Los motores generan la fuerza necesaria para contrarrestar el viento y mantener la posición." ;
+    dt:status "pending" .
+
+sug:REQ-008_satisfiedBy_PART-Motors a dt:SuggestedLink ;
+    rdf:object part:PART-Motors ;
+    rdf:predicate oslc_rm:satisfiedBy ;
+    rdf:subject req:REQ-008 ;
+    dt:confidence 0.76 ;
+    dt:rationale "Los motores permiten detener el dron; la detección del obstáculo no queda representada por las partes candidatas." ;
+    dt:status "pending" .
+
+sug:REQ-009_satisfiedBy_PART-GPS a dt:SuggestedLink ;
+    rdf:object part:PART-GPS ;
+    rdf:predicate oslc_rm:satisfiedBy ;
+    rdf:subject req:REQ-009 ;
+    dt:confidence 0.99 ;
+    dt:rationale "El GPS proporciona la posición del dron y es la parte directamente relacionada con el error máximo de 2 m." ;
+    dt:status "pending" .
+
+sug:TC-03_validatesRequirement_REQ-002 a dt:SuggestedLink ;
+    rdf:object req:REQ-002 ;
+    rdf:predicate oslc_qm:validatesRequirement ;
+    rdf:subject tc:TC-03 ;
+    dt:confidence 0.98 ;
+    dt:rationale "La prueba de peso con la carga máxima comprueba directamente que el dron transporta hasta 2 kg." ;
+    dt:status "pending" .
+
+sug:TC-04_validatesRequirement_REQ-004 a dt:SuggestedLink ;
+    rdf:object req:REQ-004 ;
+    rdf:predicate oslc_qm:validatesRequirement ;
+    rdf:subject tc:TC-04 ;
+    dt:confidence 0.99 ;
+    dt:rationale "La prueba verifica directamente el alcance del enlace de radio." ;
+    dt:status "pending" .
+
+sug:TC-08_validatesRequirement_REQ-008 a dt:SuggestedLink ;
+    rdf:object req:REQ-008 ;
+    rdf:predicate oslc_qm:validatesRequirement ;
+    rdf:subject tc:TC-08 ;
+    dt:confidence 0.99 ;
+    dt:rationale "La prueba verifica explícitamente la detención ante un obstáculo." ;
+    dt:status "pending" .
+
+sug:TC-09_validatesRequirement_REQ-007 a dt:SuggestedLink ;
+    rdf:object req:REQ-007 ;
+    rdf:predicate oslc_qm:validatesRequirement ;
+    rdf:subject tc:TC-09 ;
+    dt:confidence 0.88 ;
+    dt:rationale "La prueba de precisión de la posición evalúa el mantenimiento de la posición; el título no confirma explícitamente que se pruebe con viento." ;
+    dt:status "pending" .
+
+sug:TC-10_validatesRequirement_REQ-010 a dt:SuggestedLink ;
+    rdf:object req:REQ-010 ;
+    rdf:predicate oslc_qm:validatesRequirement ;
+    rdf:subject tc:TC-10 ;
+    dt:confidence 1.0 ;
+    dt:rationale "Comprueba explícitamente el aterrizaje en 30 segundos, tal como exige el requisito." ;
+    dt:status "pending" .
+

@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  # release.yml lo ejecuta completo antes de publicar las imágenes de una versión (RNF-10).
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, tests y métricas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependencias
+        run: uv sync --locked
+
+      - name: Ruff (lint)
+        run: uv run ruff check src tests
+
+      - name: Ruff (formato)
+        run: uv run ruff format --check src tests
+
+      - name: Tests con cobertura
+        run: |
+          uv run pytest -m "not functional" \
+            --cov --cov-report=term --cov-report=xml --cov-report=html \
+            --junitxml=junit.xml
+
+      - name: Documentación (MkDocs y matrices)
+        run: uv run --locked --group docs mkdocs build --strict
+
+      - name: Complejidad ciclomática (radon)
+        run: |
+          uv run radon cc src -s -a | tee radon-cc.txt
+          uv run radon mi src -s | tee radon-mi.txt
+
+      - name: Resumen de métricas
+        if: always()
+        run: |
+          {
+            echo "## Cobertura"
+            echo '```'
+            uv run coverage report 2>/dev/null || echo "Sin datos de cobertura"
+            echo '```'
+            echo "## Complejidad ciclomática"
+            echo '```'
+            cat radon-cc.txt 2>/dev/null || echo "Sin datos de radon"
+            echo '```'
+            echo "## Índice de mantenibilidad"
+            echo '```'
+            cat radon-mi.txt 2>/dev/null || echo "Sin datos de radon"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-calidad
+          path: |
+            coverage.xml
+            htmlcov/
+            radon-cc.txt
+            radon-mi.txt
+            junit.xml
+            site/
+          if-no-files-found: ignore
+
+  functional:
+    name: Tests funcionales (Fuseki)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Con Fuseki caído las pruebas fallan en lugar de saltarse sin avisar.
+      DT_REQUIRE_FUSEKI: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependencias
+        run: uv sync --locked
+
+      - name: Arrancar Fuseki (Docker Compose)
+        run: |
+          docker compose up -d --build --wait fuseki
+          docker compose run --rm fuseki-init
+
+      - name: Tests funcionales
+        run: uv run pytest -m functional --junitxml=junit-functional.xml
+
+      - name: Registro de Fuseki
+        if: failure()
+        run: docker compose logs fuseki
+
+      - name: Detener Fuseki
+        if: always()
+        run: docker compose down --volumes
+
+      - name: Publicar informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-funcionales
+          path: junit-functional.xml
+          if-no-files-found: ignore
+
+  # RNF-04: en una máquina recién creada, make all construye, prueba, documenta, despliega y carga el
+  # caso de estudio sin intervención manual. No instala uv ni Python: solo usa Docker y make.
+  make-all:
+    name: Despliegue con make all (RNF-04)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: make all
+        run: make all
+
+      - name: Fuseki y la interfaz responden HTTP 200
+        run: |
+          curl -fsS -o /dev/null -w "Fuseki: %{http_code}\n" 'http://localhost:3030/$/ping'
+          curl -fsS -o /dev/null -w "Interfaz: %{http_code}\n" http://localhost:8501/_stcore/health
+
+      - name: El caso de estudio está cargado en el grafo main
+        run: |
+          artefactos=$(curl -fsS http://localhost:3030/dt/query -H 'Accept: text/csv' \
+            --data-urlencode 'query=SELECT (COUNT(DISTINCT ?a) AS ?n) WHERE { GRAPH <urn:dt:graph:main> { ?a <http://purl.org/dc/terms/identifier> ?id } }' \
+            | tail -n 1 | tr -d '\r')
+          echo "Artefactos en main: $artefactos"
+          test "$artefactos" = 28
+
+      - name: La documentación se ha generado
+        run: test -f site/index.html && test -f site/trazabilidad/vcrm.html
+
+      - name: Registro de los servicios
+        if: failure()
+        run: docker compose --profile tools logs
+
+      - name: Publicar la documentación generada
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentacion-make-all
+          path: site/
+          if-no-files-found: ignore
+
+      - name: Detener los servicios
+        if: always()
+        run: make clean

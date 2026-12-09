@@ -1,0 +1,9 @@
+defecto,shape,nodo,mensaje
+DEF-01,RequirementSatisfiedShape,REQ-004,El requisito no tiene ninguna parte que lo satisfaga.
+DEF-02,RequirementSatisfiedShape,REQ-009,El requisito no tiene ninguna parte que lo satisfaga.
+DEF-03,RequirementVerifiedShape,REQ-004,Ningún caso de prueba valida el requisito.
+DEF-04,RequirementVerifiedShape,REQ-008,Ningún caso de prueba valida el requisito.
+DEF-05,RequirementVerifiedShape,REQ-010,Ningún caso de prueba valida el requisito.
+DEF-03,TestCaseLinkedShape,TC-04,El caso de prueba no valida ningún requisito.
+DEF-04,TestCaseLinkedShape,TC-08,El caso de prueba no valida ningún requisito.
+DEF-05,TestCaseLinkedShape,TC-10,El caso de prueba no valida ningún requisito.

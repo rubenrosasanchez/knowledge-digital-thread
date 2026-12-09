@@ -1,0 +1,80 @@
+site_name: Digital Thread
+site_description: Digital Thread para la Ingeniería de Sistemas basado en grafos de conocimiento
+# Dirección en GitHub Pages, donde la publica .github/workflows/docs.yml en cada push a main (RNF-09).
+site_url: https://rubenrosasanchez.github.io/knowledge-digital-thread/
+repo_url: https://github.com/rubenrosasanchez/knowledge-digital-thread
+repo_name: knowledge-digital-thread
+edit_uri: edit/develop/docs/
+docs_dir: docs
+strict: true
+# Pie de página con el commit del que sale la documentación publicada; en local queda vacío.
+copyright: !ENV [DT_DOCS_FOOTER, ""]
+
+theme:
+  name: material
+  language: es
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+
+plugins:
+  - search
+  # Para abrir site/ desde disco (file://), como hace make docs con DT_DOCS_OFFLINE=true: sin él,
+  # el navegador bloquea el índice de búsqueda y deja de funcionar el JavaScript del tema.
+  - offline:
+      enabled: !ENV [DT_DOCS_OFFLINE, false]
+
+# Genera docs/trazabilidad/ (matriz y VCRM) antes de cada build.
+hooks:
+  - docs/_hooks/trazabilidad.py
+
+exclude_docs: |
+  _hooks/
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+      # Conserva las tildes en las anclas, como los enlaces internos de los documentos.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Inicio: index.md
+  - Planteamiento: 00-planteamiento.md
+  - Arquitectura: 01-arquitectura.md
+  - Plan de trabajo: 02-plan-de-trabajo.md
+  - Requisitos: 03-requisitos.md
+  - Estimación COSYSMO: 04-estimacion-cosysmo.md
+  - Línea base y riesgos: 05-linea-base-y-riesgos.md
+  - Protocolo de evaluación: 06-protocolo-evaluacion.md
+  - Decisiones (ADR):
+    - ADR-001 RDF frente a property graph: adr/adr-001-rdf.md
+    - ADR-002 Fuseki como triplestore: adr/adr-002-fuseki.md
+    - ADR-003 Subconjunto de SysML v2 con Lark: adr/adr-003-sysml-lark.md
+    - ADR-004 Enlazado híbrido: adr/adr-004-enlazado-hibrido.md
+    - ADR-005 Monolenguaje en Python: adr/adr-005-monolenguaje-python.md
+  - Trazabilidad:
+      - Matriz de trazabilidad: trazabilidad/matriz.md
+      - Matriz de verificación (VCRM): trazabilidad/vcrm.md
