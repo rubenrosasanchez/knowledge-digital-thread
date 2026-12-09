@@ -12,7 +12,7 @@ Este documento fija la línea base del proyecto (alcance, plazo y esfuerzo) y re
 | :--- | :--- |
 | Alcance | MVP descrito en la arquitectura: seis objetivos específicos (OE1 a OE6), 41 tareas y los 54 requisitos de [03-requisitos.md](03-requisitos.md). Los extras de la sección 10 de la arquitectura quedan fuera |
 | Plazo | Del 5 de noviembre al 10 de diciembre de 2026 a las 17:00. Estudio y diseño hasta el 25 de noviembre y ejecución del 26 de noviembre al 10 de diciembre, en dos sprints |
-| Esfuerzo | 63,5 h en total: 28,5 h de ingeniería de sistemas y 35 h de desarrollo |
+| Esfuerzo | 63,5 h en total: 28,5 h de ingeniería de sistemas y 35 h de desarrollo. Al cierre, 72,75 h reales (véase el [cierre del proyecto](#cierre-del-proyecto)) |
 | Riesgo principal | La capacidad restante apenas cubre el trabajo pendiente (riesgo R1) |
 
 ## Alcance
@@ -160,21 +160,43 @@ Exposición de 1 a 2: baja. De 3 a 4: media. De 6 a 9: alta.
 
 | ID | Riesgo | Prob. | Impacto | Exposición | Mitigación | Estado |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| R1 | La capacidad restante no cubre el trabajo pendiente: 43 h necesarias frente a unas 50 h en el escenario base, con la ejecución concentrada en dos de las cinco semanas | 3 | 3 | 9 | Ordenar el trabajo por el camino crítico (D3, D6, E3, E4 y A9). Congelar el alcance. Aplicar el orden de recorte (B7, E7, E6) si en la congelación no está todo. Revisar la necesidad cada día | Abierto |
-| R2 | Las revisiones se acumulan y los PR esperan: hay un PR con cambios solicitados sin respuesta desde el 4 de diciembre | 3 | 2 | 6 | Cuatro revisores asignados por PR y basta una aprobación. Revisar a diario. Los PR pequeños se aprueban el mismo día, y las correcciones menores las hace quien revisa | En mitigación |
-| R3 | El Copilot SDK falla, cambia de API o no todo el equipo tiene acceso | 2 | 3 | 6 | Interfaz `LinkSuggester` que aísla el proveedor, sugerencias precalculadas con el mismo formato como alternativa y comprobación del acceso con la cuenta de estudiante. La prueba de concepto (E1) está en revisión | En mitigación |
-| R4 | Parte del equipo contribuye poco a las tareas pendientes | 2 | 3 | 6 | Asignar hoy las tareas listas. Revisar el reparto en cada cierre de día. Planificar con tres personas activas como escenario de referencia | Abierto |
-| R5 | Los módulos funcionan por separado y fallan al integrarse (parsers, mapeo, almacén, CLI e interfaz) | 2 | 3 | 6 | El grafo de ejemplo y el caso de estudio ya están en `develop`. Integrar a diario en `develop` y tests funcionales contra Fuseki en el CI (B9) | Abierto |
-| R6 | La demostración falla en directo (credenciales de la IA, Fuseki o Streamlit) | 2 | 3 | 6 | Guion de la demo (A9) y ensayo antes de la congelación. Sugerencias precalculadas como alternativa. Capturas de respaldo | Abierto |
-| R7 | La gramática de SysML v2 (D3) crece más de lo previsto, y el subconjunto del caso de estudio no se ha probado con un analizador real | 2 | 2 | 4 | Subconjunto cerrado y documentado en un ADR. El caso de estudio está escrito con ese subconjunto y D3 lo toma como referencia | Abierto |
-| R8 | La respuesta del modelo de lenguaje no es determinista o viene mal formada | 2 | 2 | 4 | JSON validado con esquema y pruebas con respuestas grabadas. Las sugerencias no entran en el grafo principal sin aprobación | Abierto |
-| R9 | Docker o Fuseki dan problemas en alguna máquina o en el CI | 2 | 2 | 4 | Versiones fijadas en Compose. Las pruebas funcionales se saltan si Fuseki no responde. Tests funcionales en el CI en B9 | En mitigación |
-| R10 | La estimación COSYSMO queda lejos del esfuerzo real: la ingeniería de sistemas de la línea base es el 30 % de las 95 h estimadas | 3 | 1 | 3 | La planificación usa las estimaciones por tarea, no la de COSYSMO. La diferencia se explica en la estimación y se calibra con las horas reales | Abierto |
+| R1 | La capacidad restante no cubre el trabajo pendiente: 43 h necesarias frente a unas 50 h en el escenario base, con la ejecución concentrada en dos de las cinco semanas | 3 | 3 | 9 | Ordenar el trabajo por el camino crítico (D3, D6, E3, E4 y A9). Congelar el alcance. Aplicar el orden de recorte (B7, E7, E6) si en la congelación no está todo. Revisar la necesidad cada día | Cerrado |
+| R2 | Las revisiones se acumulan y los PR esperan: hay un PR con cambios solicitados sin respuesta desde el 4 de diciembre | 3 | 2 | 6 | Cuatro revisores asignados por PR y basta una aprobación. Revisar a diario. Los PR pequeños se aprueban el mismo día, y las correcciones menores las hace quien revisa | Cerrado |
+| R3 | El Copilot SDK falla, cambia de API o no todo el equipo tiene acceso | 2 | 3 | 6 | Interfaz `LinkSuggester` que aísla el proveedor, sugerencias precalculadas con el mismo formato como alternativa y comprobación del acceso con la cuenta de estudiante. La prueba de concepto (E1) está en revisión | Cerrado |
+| R4 | Parte del equipo contribuye poco a las tareas pendientes | 2 | 3 | 6 | Asignar hoy las tareas listas. Revisar el reparto en cada cierre de día. Planificar con tres personas activas como escenario de referencia | Cerrado |
+| R5 | Los módulos funcionan por separado y fallan al integrarse (parsers, mapeo, almacén, CLI e interfaz) | 2 | 3 | 6 | El grafo de ejemplo y el caso de estudio ya están en `develop`. Integrar a diario en `develop` y tests funcionales contra Fuseki en el CI (B9) | Cerrado |
+| R6 | La demostración falla en directo (credenciales de la IA, Fuseki o Streamlit) | 2 | 3 | 6 | Guion de la demo (A9) y ensayo antes de la congelación. Sugerencias precalculadas como alternativa. Capturas de respaldo | En mitigación |
+| R7 | La gramática de SysML v2 (D3) crece más de lo previsto, y el subconjunto del caso de estudio no se ha probado con un analizador real | 2 | 2 | 4 | Subconjunto cerrado y documentado en un ADR. El caso de estudio está escrito con ese subconjunto y D3 lo toma como referencia | Cerrado |
+| R8 | La respuesta del modelo de lenguaje no es determinista o viene mal formada | 2 | 2 | 4 | JSON validado con esquema y pruebas con respuestas grabadas. Las sugerencias no entran en el grafo principal sin aprobación | Cerrado |
+| R9 | Docker o Fuseki dan problemas en alguna máquina o en el CI | 2 | 2 | 4 | Versiones fijadas en Compose. Las pruebas funcionales se saltan si Fuseki no responde. Tests funcionales en el CI en B9 | Cerrado |
+| R10 | La estimación COSYSMO queda lejos del esfuerzo real: la ingeniería de sistemas de la línea base es el 30 % de las 95 h estimadas | 3 | 1 | 3 | La planificación usa las estimaciones por tarea, no la de COSYSMO. La diferencia se explica en la estimación y se calibra con las horas reales | Cerrado |
 | R11 | Cambios sin revisar llegan a `main`, que todavía no está protegida (A1) | 1 | 2 | 2 | El trabajo pasa siempre por `develop` y por PR. `main` y `develop` están protegidas y exigen un PR revisado (A1) | Cerrado |
-| R12 | Las limitaciones visuales de Streamlit empeoran la demostración | 2 | 1 | 2 | Componente `st-cytoscape` para el grafo. Priorizar la claridad de la demo sobre el diseño | Abierto |
+| R12 | Las limitaciones visuales de Streamlit empeoran la demostración | 2 | 1 | 2 | Componente `st-cytoscape` para el grafo. Priorizar la claridad de la demo sobre el diseño | Cerrado |
 
 Este registro actualiza y amplía la sección 8 de la arquitectura.
 
 ### Seguimiento de los riesgos
 
 El registro se revisa al cerrar cada sprint y, hasta la entrega, cada día. En cada revisión se reevalúan probabilidad e impacto, se actualiza el estado y se añaden los riesgos nuevos. Un riesgo que se materializa se cierra con una nota de qué ocurrió y qué se hizo.
+
+## Cierre del proyecto
+
+A 9 de diciembre, a falta de la defensa, las 41 tareas del tablero están cerradas y la versión 1.0.0 está publicada.
+
+### Esfuerzo real
+
+| Tipo | Línea base | Real | Diferencia |
+| :--- | ---: | ---: | ---: |
+| Ingeniería de sistemas | 28,5 h | 33,5 h | +5 h |
+| Desarrollo | 35 h | 39,25 h | +4,25 h |
+| **Total** | **63,5 h** | **72,75 h** | **+9,25 h (+15 %)** |
+
+El esfuerzo real supera la línea base en un 15 %, por debajo de la reserva del 25 % que se añadió al trabajo pendiente. La línea base se compuso en parte de estimaciones, y las horas reales, como las de las tareas cerradas desde el principio, se anotaron a posteriori. Respecto a COSYSMO, la ingeniería de sistemas real es el 35 % de las 95 h estimadas. La calibración local y su interpretación, incluido el papel de los asistentes de IA, están en la [estimación COSYSMO](04-estimacion-cosysmo.md#registro-del-esfuerzo-real-y-calibración).
+
+### Desenlace de los riesgos
+
+- **R1, R2, R4 y R5.** No se materializaron: las 41 tareas están cerradas, los PR se han revisado y fusionado, y los tests funcionales contra Fuseki corren en el CI.
+- **R3 y R8.** El Copilot SDK funcionó: las sugerencias de la evaluación se generaron en vivo y, sin credenciales, se cargan las precalculadas con el mismo formato.
+- **R6.** Sigue en mitigación hasta la defensa. Para no depender de la red ni de las credenciales, la demostración se presenta con vídeos grabados del sistema real.
+- **R10.** Se materializó: la ingeniería de sistemas real fue el 35 % de lo estimado con COSYSMO. No afectó al plazo, porque la planificación usó estimaciones por tarea.
+- **R7, R9, R11 y R12.** Cerrados: la gramática de SysML v2 cubre el subconjunto del caso de estudio, Docker y Fuseki funcionan en el CI, las ramas `main` y `develop` están protegidas, y Streamlit con `st-cytoscape` basta para la demostración.
