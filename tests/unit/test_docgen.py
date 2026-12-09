@@ -79,6 +79,25 @@ def test_sin_marca():
     pass
 """
 
+MODULE_MARK_FILE = """import pytest
+
+pytestmark = [pytest.mark.functional, pytest.mark.req("RF-02")]
+
+
+def test_a():
+    pass
+
+
+@pytest.mark.req("RF-02", "RF-03")
+def test_b():
+    pass
+
+
+class TestC:
+    def test_c(self):
+        pass
+"""
+
 JUNIT = """\
 <testsuites><testsuite>
   <testcase classname="tests.unit.test_x" name="test_lee_reqif"/>
@@ -122,6 +141,24 @@ def test_finds_marked_tests_in_functions_and_classes(repo: Path) -> None:
             "tests/unit/test_x.py::TestValidacion::test_b",
         ],
     }
+
+
+def test_finds_requirements_marked_with_module_level_pytestmark(repo: Path) -> None:
+    (repo / "tests" / "unit" / "test_y.py").write_text(MODULE_MARK_FILE, encoding="utf-8")
+
+    refs = docgen.find_test_refs(repo / "tests", repo)
+
+    # RF-02 por pytestmark y, en test_b, también por decorador: se cuenta una sola vez.
+    assert refs["RF-02"] == [
+        "tests/unit/test_y.py::test_a",
+        "tests/unit/test_y.py::test_b",
+        "tests/unit/test_y.py::TestC::test_c",
+    ]
+    assert refs["RF-03"] == [
+        "tests/unit/test_x.py::TestValidacion::test_a",
+        "tests/unit/test_x.py::TestValidacion::test_b",
+        "tests/unit/test_y.py::test_b",
+    ]
 
 
 def test_links_adrs_from_both_directions(repo: Path) -> None:

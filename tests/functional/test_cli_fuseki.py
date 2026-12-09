@@ -70,7 +70,7 @@ def test_ingest_carga_el_caso_de_estudio_y_una_nueva_ingesta_lo_reemplaza(
     assert "TC-04" not in afectados
 
 
-@pytest.mark.req("RF-32")
+@pytest.mark.req("RF-25", "RF-26", "RF-27", "RF-28", "RF-29", "RF-30", "RF-32")
 @pytest.mark.parametrize("version", VERSIONES)
 def test_las_ordenes_dan_las_respuestas_esperadas_a_q1_q6(dt, grafo, version):
     dt.ok("ingest", f"data/{version}", "--graph", grafo)
