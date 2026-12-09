@@ -6,8 +6,9 @@ el grafo de cada versión del caso de estudio, construido aquí a partir de
 
 Las pruebas del caso de estudio no llevan marcador ``req`` (RF-25 a RF-30): el criterio de esos
 requisitos es consultar el caso de estudio ingerido por la herramienta, y aquí el grafo se
-construye a partir de los datos de referencia. Se marcarán cuando la ingesta (D2 a D5) genere el
-grafo, como se hizo con el RNF-01 en las pruebas de la ontología y con las shapes SHACL (C4).
+construye a partir de los datos de referencia. Los marca la prueba funcional
+``test_las_ordenes_dan_las_respuestas_esperadas_a_q1_q6`` (``tests/functional/test_cli_fuseki.py``),
+que ingiere el caso en Fuseki y compara con las mismas respuestas esperadas.
 """
 
 import csv

@@ -5,7 +5,8 @@ Fuentes:
 - ``docs/requisitos.yml``: requisitos con su módulo, OE y método de verificación.
 - ``docs/03-requisitos.md``: tabla de módulos con su ubicación en el repositorio.
 - ``docs/adr/*.md``: ADR; se relacionan con los requisitos que citan y con los que los citan.
-- ``tests/**/*.py``: pruebas marcadas con ``@pytest.mark.req("RF-xx")``.
+- ``tests/**/*.py``: pruebas marcadas con ``@pytest.mark.req("RF-xx")``, en la función, en la
+  clase o en todo el módulo con ``pytestmark``.
 - Un informe JUnit de pytest (opcional) con el resultado de las pruebas.
 
 Uso: ``python -m dt.docgen [--root .] [--junit junit.xml] [--out docs/trazabilidad]``.
@@ -112,6 +113,19 @@ def _marked_requirements(decorators: list[ast.expr]) -> list[str]:
     return ids
 
 
+def _module_requirements(body: list[ast.stmt]) -> list[str]:
+    """Requisitos de ``pytestmark = pytest.mark.req(...)`` (o de una lista de marcas) del módulo."""
+    ids = []
+    for node in body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "pytestmark" for target in node.targets
+        ):
+            value = node.value
+            marks = value.elts if isinstance(value, ast.List | ast.Tuple) else [value]
+            ids += _marked_requirements(marks)
+    return ids
+
+
 def find_test_refs(tests_dir: Path, root: Path) -> dict[str, list[str]]:
     """Devuelve, por requisito, los identificadores de las pruebas marcadas con él.
 
@@ -121,15 +135,17 @@ def find_test_refs(tests_dir: Path, root: Path) -> dict[str, list[str]]:
     for path in sorted(tests_dir.rglob("test_*.py")):
         rel = path.relative_to(root).as_posix()
         tree = ast.parse(path.read_text(encoding="utf-8"))
+        module_reqs = _module_requirements(tree.body)
         for node in tree.body:
             if isinstance(node, ast.FunctionDef) and node.name.startswith("test"):
-                for req in _marked_requirements(node.decorator_list):
+                for req in dict.fromkeys(module_reqs + _marked_requirements(node.decorator_list)):
                     refs.setdefault(req, []).append(f"{rel}::{node.name}")
             elif isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
-                class_reqs = _marked_requirements(node.decorator_list)
+                class_reqs = module_reqs + _marked_requirements(node.decorator_list)
                 for item in node.body:
                     if isinstance(item, ast.FunctionDef) and item.name.startswith("test"):
-                        for req in class_reqs + _marked_requirements(item.decorator_list):
+                        reqs = dict.fromkeys(class_reqs + _marked_requirements(item.decorator_list))
+                        for req in reqs:
                             refs.setdefault(req, []).append(f"{rel}::{node.name}::{item.name}")
     return refs
 
