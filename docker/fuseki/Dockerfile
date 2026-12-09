@@ -8,11 +8,13 @@ ENV FUSEKI_HOME=/opt/fuseki \
     FUSEKI_BASE=/fuseki \
     JAVA_OPTIONS="-Xmx1g"
 
+# --retry: Maven Central responde a veces 429 a los runners del CI. curl reintenta esos errores
+# (y los 5xx) antes de darse por vencido; el SHA-512 de abajo sigue comprobando el fichero.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p "$FUSEKI_HOME" "$FUSEKI_BASE/databases" \
-    && curl -fsSL -o "$FUSEKI_HOME/fuseki-server.jar" \
+    && curl -fsSL --retry 5 --retry-delay 10 -o "$FUSEKI_HOME/fuseki-server.jar" \
        "https://repo1.maven.org/maven2/org/apache/jena/jena-fuseki-server/${FUSEKI_VERSION}/jena-fuseki-server-${FUSEKI_VERSION}.jar" \
     && echo "${FUSEKI_SHA512}  $FUSEKI_HOME/fuseki-server.jar" | sha512sum -c - \
     && useradd --system --uid 10001 --home-dir "$FUSEKI_BASE" fuseki \
