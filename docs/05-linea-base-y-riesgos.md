@@ -170,7 +170,7 @@ Exposición de 1 a 2: baja. De 3 a 4: media. De 6 a 9: alta.
 | R8 | La respuesta del modelo de lenguaje no es determinista o viene mal formada | 2 | 2 | 4 | JSON validado con esquema y pruebas con respuestas grabadas. Las sugerencias no entran en el grafo principal sin aprobación | Abierto |
 | R9 | Docker o Fuseki dan problemas en alguna máquina o en el CI | 2 | 2 | 4 | Versiones fijadas en Compose. Las pruebas funcionales se saltan si Fuseki no responde. Tests funcionales en el CI en B9 | En mitigación |
 | R10 | La estimación COSYSMO queda lejos del esfuerzo real: la ingeniería de sistemas de la línea base es el 30 % de las 95 h estimadas | 3 | 1 | 3 | La planificación usa las estimaciones por tarea, no la de COSYSMO. La diferencia se explica en la estimación y se calibra con las horas reales | Abierto |
-| R11 | Cambios sin revisar llegan a `main`, que todavía no está protegida (A1) | 1 | 2 | 2 | El trabajo pasa siempre por `develop` y por PR. La protección de `main` la configura quien administra el repositorio (A1, en revisión) | En mitigación |
+| R11 | Cambios sin revisar llegan a `main`, que todavía no está protegida (A1) | 1 | 2 | 2 | El trabajo pasa siempre por `develop` y por PR. `main` y `develop` están protegidas y exigen un PR revisado (A1) | Cerrado |
 | R12 | Las limitaciones visuales de Streamlit empeoran la demostración | 2 | 1 | 2 | Componente `st-cytoscape` para el grafo. Priorizar la claridad de la demo sobre el diseño | Abierto |
 
 Este registro actualiza y amplía la sección 8 de la arquitectura.
