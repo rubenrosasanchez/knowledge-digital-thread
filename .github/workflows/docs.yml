@@ -22,12 +22,6 @@ jobs:
     name: Construir la documentación
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # configure-pages consulta la API de Pages: se le dan los permisos que usa el ejemplo de GitHub
-    # para Pages. La publicación tiene los suyos en el job deploy.
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
     env:
       # Con Fuseki caído las pruebas funcionales fallan en lugar de saltarse sin avisar.
       DT_REQUIRE_FUSEKI: "1"
