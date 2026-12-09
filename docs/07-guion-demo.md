@@ -9,9 +9,12 @@ Antes de empezar, en la terminal en la que se va a lanzar `make all`, se exporta
 ```bash
 export COPILOT_GITHUB_TOKEN=$(gh auth token)      # PowerShell: $env:COPILOT_GITHUB_TOKEN = (gh auth token)
 make clean            # parte de un Fuseki vacío
+make all              # construye y carga el caso: unos 6 min desde cero y unos 2 con las imágenes en caché
 ```
 
 Vale un token `gho_`, `ghu_` o `github_pat_` con el permiso «Copilot Requests». Los clásicos `ghp_` se ignoran. Se usa el modelo predeterminado del GitHub Copilot SDK para solicitar las sugerencias de enlaces por IA, salvo que se indique otro con `DT_COPILOT_MODEL`.
+
+Conviene ensayar el paso 5 con el token antes de la demo, porque no se ha medido cuánto tarda la llamada al modelo.
 
 Plan B si falla algo: sin red o sin token, `dt suggest` carga la ejecución guardada `data/suggestions.ttl` y la demo sigue igual. Basta con quitar la variable del token y relanzar `make load`.
 
@@ -21,7 +24,7 @@ La demo tiene cinco pasos, unos 3 minutos en total. El primero se hace en la ter
 
 | Paso | Duración | Pantalla | Qué se hace | Qué se enseña |
 | :--- | :--- | :--- | :--- | :--- |
-| 1. Lanzar la aplicación con un comando | 30 s | Terminal | Se lanza `make all` | Construye, prueba, documenta, despliega y carga el caso de estudio (`make all` incluye `make load`: ingesta, sugerencias y validación). En la salida, `dt suggest` dice que genera las sugerencias en vivo |
+| 1. Lanzar la aplicación con un comando | 30 s | Terminal | Se enseña la salida de `make all`, lanzado antes de empezar, y se relanza `make load` | `make all` construye, prueba, documenta, despliega y carga el caso de estudio. `make load` repite la ingesta, las sugerencias y la validación (unos 20 s con las sugerencias precalculadas). En la salida, `dt suggest` dice que genera las sugerencias en vivo |
 | 2. Navegar la trazabilidad | 35 s | Explorador | Se selecciona REQ-001 y después PART-FlightCtrl | Los tres tipos de artefacto enlazados: REQ-001 lo satisfacen PART-Battery y PART-Motors y lo valida TC-01 (Q1), y PART-FlightCtrl se verifica con TC-05 y TC-07 (Q4) |
 | 3. Detectar los huecos de trazabilidad | 35 s | Cobertura | Se recorre la matriz y la lista de huecos SHACL | La cobertura (Q6), los requisitos sin prueba (Q3) y los 5 defectos inyectados (8 violaciones) |
 | 4. Analizar el impacto de un cambio | 30 s | Impacto | Se elige PART-Frame | Q5: un cambio en el chasis afecta a PART-Payload, REQ-002, REQ-003, TC-02 y TC-03 |

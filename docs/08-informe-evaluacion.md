@@ -12,7 +12,7 @@ Resultados del experimento definido en el [protocolo de evaluación](06-protocol
 | M4 | Defectos inyectados detectados por SHACL | 100 % y 0 falsos positivos | 8 de 8 (100 %), 0 falsos positivos | Sí |
 | M5 | Precisión de las sugerencias de IA con confianza ≥ 0,70 | ≥ 0,70 | 8 de 13 = 0,62 | No |
 
-**Decisión sobre la hipótesis:** corroborada, porque se cumplirían M1 y M2. M3, M4 y M5 no deciden sobre ella.
+**Decisión sobre la hipótesis:** corroborada, porque se cumplen M1 y M2. M3, M4 y M5 no deciden sobre ella.
 
 ## Medición automática
 
@@ -41,10 +41,10 @@ Se mide `data/suggestions.ttl`, generado el 2026-12-08 con el GitHub Copilot SDK
 | Precisión sin umbral | 0,62 |
 | Exhaustividad | 8 / 9 = 0,89 |
 
-| Relación | Contadas | Aciertos | Precisión | Exhaustividad |
-| :--- | :--- | :--- | :--- | :--- |
-| `satisfiedBy` | 8 | 5 de 6 | 0,62 | 0,83 |
-| `validatesRequirement` | 5 | 3 de 3 | 0,60 | 1,00 |
+| Relación | Contadas | Aciertos | Enlaces implícitos | Precisión | Exhaustividad |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `satisfiedBy` | 8 | 5 | 6 | 0,62 | 0,83 |
+| `validatesRequirement` | 5 | 3 | 3 | 0,60 | 1,00 |
 
 **No cumple.** El umbral de confianza no filtra nada: todas las sugerencias, también las falsas, tienen 0,76 o más, así que la confianza que da el modelo no separa aciertos de errores.
 
@@ -64,10 +64,10 @@ Falta una sugerencia: REQ-003 satisfiedBy PART-Battery. Aun contando como aciert
 
 ## Sesión de medición (M1 y M2)
 
-Se rellena `data/referencia/hoja-registro.csv` siguiendo el protocolo y se calcula con:
+Se rellenó una copia de `data/referencia/hoja-registro.csv`, guardada como `data/referencia/sesion-medicion.csv`, siguiendo el protocolo. M1 y M2 se calculan con:
 
 ```bash
-uv run python -m dt.evaluation sesion data/referencia/hoja-registro.csv
+uv run python -m dt.evaluation sesion data/referencia/sesion-medicion.csv
 ```
 
 ### Participantes

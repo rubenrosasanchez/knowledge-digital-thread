@@ -1,9 +1,9 @@
 persona,pregunta,condicion,tiempo_s,acierto,respuesta,observaciones
 P1,PG1,herramienta,45,si,PART-Battery y PART-Motors; TC-01,
-P1,PG2,herramienta,70,si,PART-Payload, REQ-002, REQ-003, TC-02 y TC-03,
-P1,PG3,manual,300,no,REQ-004, REQ-008, REQ-010 y TC-04 contado como prueba,
+P1,PG2,herramienta,70,si,"PART-Payload, REQ-002, REQ-003, TC-02 y TC-03",
+P1,PG3,manual,300,no,"REQ-004, REQ-008, REQ-010 y TC-04 contado como prueba",
 P1,PG4,manual,360,si,TC-05 y TC-07,
 P2,PG1,manual,135,si,PART-Battery y PART-Motors; TC-01,
-P2,PG2,manual,270,si,PART-Payload, REQ-002, REQ-003, TC-02 y TC-03,
-P2,PG3,herramienta,90,si,REQ-004, REQ-008 y REQ-010,
+P2,PG2,manual,270,si,"PART-Payload, REQ-002, REQ-003, TC-02 y TC-03",
+P2,PG3,herramienta,90,si,"REQ-004, REQ-008 y REQ-010",
 P2,PG4,herramienta,70,si,TC-05 y TC-07,

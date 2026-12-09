@@ -68,7 +68,7 @@ nav:
   - Requisitos: 03-requisitos.md
   - Estimación COSYSMO: 04-estimacion-cosysmo.md
   - Línea base y riesgos: 05-linea-base-y-riesgos.md
-  - Protocolo de evaluación: 06-protocolo-evaluacion.md  
+  - Protocolo de evaluación: 06-protocolo-evaluacion.md
   - Guion de la demo: 07-guion-demo.md
   - Informe de evaluación: 08-informe-evaluacion.md
   - Decisiones (ADR):
