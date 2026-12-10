@@ -245,7 +245,28 @@ Dado el alcance acotado de este trabajo, usamos 0,364 como estimación de planif
 
 **A_local = horas reales de ingeniería de sistemas / (Tamaño^E · ∏ EM)**
 
-Se comparará A_local con las dos constantes de partida y se anotará en este documento antes de la entrega.
+Se compara A_local con las dos constantes de partida.
+
+**Resultado a 10 de diciembre.** Con las 41 tareas cerradas, el tablero suma 33,5 h de ingeniería de sistemas y 39,25 h de desarrollo, 72,75 h en total. Solo las primeras entran en la comparación, porque COSYSMO no estima la programación. El denominador es el de la estimación: 230,0^1,06 · 0,819 = 261,05.
+
+A_local = 33,5 / 261,05 = **0,128**
+
+| Constante | Valor | Horas que predice | Horas reales | Real sobre predicho |
+| :--- | ---: | ---: | ---: | ---: |
+| Planificación | 0,364 | 95 | 33,5 | 35 % |
+| Calibrada con proyectos grandes | 38,55 | 10.058 | 33,5 | 0,3 % |
+| Local | 0,128 | 33,5 | 33,5 | 100 % |
+
+La constante grande queda descartada: el esfuerzo real es unas 300 veces menor. La de planificación es la que más se acerca, pero también sobrestima: predice unas 2,8 veces las horas reales.
+
+**Por qué el esfuerzo real es un tercio del estimado.** Es la lectura del equipo, no una medición, porque no se ha hecho ningún experimento que aísle cada causa:
+
+- **Asistentes de IA generativa.** Las tareas de ingeniería de sistemas son sobre todo trabajo de redacción y de estructuración: requisitos en EARS, ADR, ontología, shapes, consultas, caso de estudio, guion de la demo e informe de evaluación. Con asistentes de IA, un borrador completo se obtiene en minutos y el trabajo humano se reduce a decidir, revisar y corregir. COSYSMO se calibró con proyectos en los que producir cada artefacto era íntegramente trabajo humano, y ese factor no aparece entre sus multiplicadores. Es la causa que el equipo considera más importante.
+- **Alcance de MVP.** Un único caso de estudio, un único dominio y un subconjunto cerrado de SysML v2, frente a los sistemas completos con los que se calibró el modelo.
+- **Reutilización.** Bibliotecas como rdflib, pySHACL, Lark y Typer, y el servidor Fuseki, ya hacen buena parte del trabajo. El modelo completo contempla la reutilización y esta estimación no la aplica (véanse las limitaciones).
+- **Horas estimadas a posteriori.** Las de las tareas cerradas se anotaron al cerrarlas, no con un cronómetro, y pueden quedarse cortas.
+
+La conclusión es orientativa: con un único proyecto, A_local = 0,128 sirve para contrastar las dos constantes y no para generalizar. Que una constante sea mucho mayor que la otra es lo que ya anticipaba la estimación, y el valor local indica que, para un proyecto de este tamaño hecho con asistentes de IA, ambas se quedan altas.
 
 ## Limitaciones
 
