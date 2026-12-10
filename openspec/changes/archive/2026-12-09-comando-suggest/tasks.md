@@ -16,7 +16,7 @@
 - [x] 3.1 Documentar en `README.md` el uso de `dt suggest`, cómo conseguir y configurar el token y los errores típicos
 - [x] 3.2 Copiar `data/` en la imagen de la aplicación y pasar `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN` y `DT_COPILOT_MODEL` al servicio `app`
 - [X] 3.3 Verificar `docker compose run --rm app dt suggest` sin token
-- [ ] 3.4 Verificar que `uv run pytest`, `uv run ruff check src tests`, `uv run ruff format --check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
+- [x] 3.4 Verificar que `uv run pytest`, `uv run ruff check src tests`, `uv run ruff format --check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
 
 ## Workflow follow-up
 

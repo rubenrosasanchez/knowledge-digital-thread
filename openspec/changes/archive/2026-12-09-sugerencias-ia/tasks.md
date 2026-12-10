@@ -16,7 +16,7 @@
 
 - [x] 3.1 Ejecutar `uv run python -m dt.linking.generate` con un token válido y subir `data/suggestions.ttl`
 - [x] 3.2 Documentar en `data/README.md` la fecha, el modelo y el comando, y añadir un test que compruebe que `data/suggestions.ttl` solo tiene `dt:SuggestedLink` pendientes sobre pares candidatos
-- [ ] 3.3 Verificar que `uv run pytest`, `uv run ruff check src tests`, `uv run ruff format --check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
+- [x] 3.3 Verificar que `uv run pytest`, `uv run ruff check src tests`, `uv run ruff format --check src tests` y `uv run --group docs mkdocs build --strict` pasan y que el CI está en verde
 
 ## Workflow follow-up
 

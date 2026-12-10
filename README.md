@@ -54,15 +54,15 @@ Cada etiqueta `v*` es una versión. El workflow «Release» (`.github/workflows/
 
 ```bash
 git switch main && git pull
-git tag -a v0.2.0 -m "Versión 0.2.0"
-git push origin v0.2.0
+git tag -a v1.0.1 -m "Versión 1.0.1"
+git push origin v1.0.1
 ```
 
 Las imágenes publicadas se descargan sin construir nada:
 
 ```bash
-docker pull ghcr.io/rubenrosasanchez/knowledge-digital-thread/app:v0.2.0
-docker pull ghcr.io/rubenrosasanchez/knowledge-digital-thread/fuseki:v0.2.0
+docker pull ghcr.io/rubenrosasanchez/knowledge-digital-thread/app:v1.0.0
+docker pull ghcr.io/rubenrosasanchez/knowledge-digital-thread/fuseki:v1.0.0
 ```
 
 ## Línea de comandos
